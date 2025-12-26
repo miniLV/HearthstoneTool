@@ -8,7 +8,7 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin"
 # 获取断网时长参数，默认20秒
 DURATION=${1:-20}
 
-echo "[A] 正在阻断所有 TCP 出站连接..."
+echo "[A] 正在阻断游戏端口 (TCP 1119/3724)..."
 
 # 先测试sudo密码
 if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /usr/bin/whoami > /dev/null 2>&1; then
@@ -23,7 +23,7 @@ if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /sbin/pfctl -e > /dev/null 2>&1;
 fi
 
 # 创建阻断规则
-if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /bin/bash -c '/bin/echo "block drop out quick proto tcp from any to any" > /etc/pf.blockall.conf' 2>/dev/null; then
+if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /bin/bash -c '/bin/echo "block drop out quick proto tcp from any to any port {1119, 3724}" > /etc/pf.blockall.conf' 2>/dev/null; then
     echo "[ERROR] 创建网络阻断规则失败"
     exit 1
 fi
@@ -34,7 +34,7 @@ if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /sbin/pfctl -f /etc/pf.blockall.
     exit 1
 fi
 
-echo "[B] 网络已阻断，${DURATION} 秒后恢复..."
+echo "[B] 游戏端口已阻断，${DURATION} 秒后恢复..."
 
 # 等待指定时间
 /bin/sleep "${DURATION}"
