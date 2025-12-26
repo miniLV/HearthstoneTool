@@ -40,6 +40,48 @@ class NetworkManager: ObservableObject {
         checkAdminPassword()
         loadShortcutKey()
         setupGlobalHotkey()
+        cleanupStaleRulesOnStartup()
+    }
+    
+    /// Clean up any stale pf rules from previous abnormal exit
+    private func cleanupStaleRulesOnStartup() {
+        DebugLogger.shared.log("检查并清理残留的防火墙规则...")
+        
+        // Check if pf.blockall.conf exists (indicates previous abnormal exit)
+        let fileManager = FileManager.default
+        let staleRulePath = "/etc/pf.blockall.conf"
+        
+        if fileManager.fileExists(atPath: staleRulePath) {
+            DebugLogger.shared.log("发现残留规则文件，尝试恢复默认配置")
+            
+            // Try to restore default pf config (requires password, may fail silently)
+            if let password = loadPasswordFromKeychain() {
+                Task {
+                    await restoreDefaultPfConfig(password: password)
+                }
+            } else {
+                DebugLogger.shared.log("无法清理规则：未设置管理员密码")
+            }
+        } else {
+            DebugLogger.shared.log("无残留规则，启动正常")
+        }
+    }
+    
+    /// Restore default pf configuration
+    private func restoreDefaultPfConfig(password: String) async {
+        let task = Process()
+        task.launchPath = "/bin/bash"
+        task.arguments = ["-c", "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -f /etc/pf.conf 2>/dev/null"]
+        
+        do {
+            try task.run()
+            task.waitUntilExit()
+            if task.terminationStatus == 0 {
+                DebugLogger.shared.log("默认防火墙配置已恢复")
+            }
+        } catch {
+            DebugLogger.shared.log("恢复默认配置失败: \(error)")
+        }
     }
     
     private func checkAdminPassword() {
@@ -52,6 +94,14 @@ class NetworkManager: ObservableObject {
         reconnectTimer?.invalidate()
         progressTimer?.invalidate()
         unregisterGlobalHotkey()
+        
+        // Cleanup pf rules on normal exit
+        if let password = loadPasswordFromKeychain() {
+            let task = Process()
+            task.launchPath = "/bin/bash"
+            task.arguments = ["-c", "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -f /etc/pf.conf 2>/dev/null"]
+            try? task.run()
+        }
     }
     
     private func setupNetworkMonitoring() {
