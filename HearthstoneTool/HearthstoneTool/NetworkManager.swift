@@ -111,7 +111,7 @@ class NetworkManager: ObservableObject {
                 self.isDisconnecting = true
                 self.disconnectProgress = 0.0
                 self.remainingTime = duration
-                self.lastActionStatus = "正在执行网络阻断..."
+                self.lastActionStatus = "正在阻断游戏端口 (1119/3724)..."
             }
             
             Task {
@@ -354,14 +354,14 @@ class NetworkManager: ObservableObject {
                     print("脚本输出: \(output)")
                     
                     DispatchQueue.main.async {
-                        if output.contains("[A] 正在阻断") {
-                            self.lastActionStatus = "正在阻断所有TCP连接..."
-                        } else if output.contains("[B] 网络已阻断") {
-                            // 网络阻断开始，启动进度跟踪定时器
-                            self.lastActionStatus = "网络已阻断，\(duration)秒后自动恢复..."
+if output.contains("[A] 正在阻断") {
+                                            self.lastActionStatus = "正在阻断游戏端口..."
+} else if output.contains("[B] 游戏端口已阻断") || output.contains("[B] 网络已阻断") {
+                                            // 游戏端口阻断开始，启动进度跟踪定时器
+                                            self.lastActionStatus = "游戏端口已阻断，\(duration)秒后恢复..."
                             self.startProgressTimer(duration: duration)
-                        } else if output.contains("[C] 网络已恢复") {
-                            self.lastActionStatus = "网络阻断完成，已自动恢复"
+} else if output.contains("[C] 网络已恢复") {
+                                            self.lastActionStatus = "端口阻断完成，游戏正在重连..."
                         } else if output.contains("[ERROR]") {
                             // 处理脚本错误
                             hasError = true
@@ -390,8 +390,8 @@ class NetworkManager: ObservableObject {
                     self.progressTimer?.invalidate()
                     self.progressTimer = nil
                     
-                    if process.terminationStatus == 0 {
-                        self.lastActionStatus = "网络阻断脚本执行完成"
+if process.terminationStatus == 0 {
+                                        self.lastActionStatus = "端口阻断完成"
                         self.disconnectProgress = 1.0
                         self.remainingTime = 0
                     } else {
