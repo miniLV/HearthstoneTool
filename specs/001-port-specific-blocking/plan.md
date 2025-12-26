@@ -118,12 +118,13 @@ echo "$RULE" > /etc/pf.blockall.conf
 
 ### Phase 3: Robustness - 异常恢复保障 (Edge Cases)
 
-**目标**: 确保应用异常退出时网络能自动恢复
+**目标**: 确保应用异常退出时网络能自动恢复，启动时清理残留规则
 
 **方案**:
 1. 在 `NetworkManager.deinit` 中添加清理逻辑
 2. 使用 trap 机制在脚本中处理信号
-3. 应用启动时检查并清理残留规则
+3. 在 `NetworkManager.init` 中添加启动时规则清理检查
+4. 使用 DebugLogger 记录阻断事件供调试
 
 ### Phase 4: UI Enhancement - 状态信息优化 (P2 User Story)
 
