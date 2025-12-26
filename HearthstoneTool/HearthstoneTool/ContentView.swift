@@ -233,6 +233,28 @@ struct PasswordSetupView: View {
             }
             .padding(.horizontal)
             
+            // Blocking mode configuration section
+            VStack(alignment: .leading, spacing: 10) {
+                Text("阻断模式")
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                
+                Picker("阻断模式", selection: Binding(
+                    get: { networkManager.blockingMode },
+                    set: { networkManager.setBlockingMode($0) }
+                )) {
+                    ForEach(BlockingMode.allCases, id: \.self) { mode in
+                        Text(mode.displayName).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                
+                Text("TCP+UDP 模式可更彻底地断开连接，但通常仅 TCP 即可")
+                    .font(.caption)
+                    .foregroundColor(.gray)
+            }
+            .padding(.horizontal)
+            
             // Debug console section
             DebugConsoleView()
                 .padding(.horizontal)
