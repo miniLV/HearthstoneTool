@@ -11,6 +11,29 @@ import Combine
 import Security
 import Carbon
 
+/// 阻断模式枚举
+enum BlockingMode: String, CaseIterable {
+    /// 仅阻断 TCP 连接（默认，推荐）
+    case tcpOnly = "tcp"
+    
+    /// 同时阻断 TCP 和 UDP 连接
+    case tcpAndUdp = "all"
+    
+    var displayName: String {
+        switch self {
+        case .tcpOnly: return "仅 TCP（推荐）"
+        case .tcpAndUdp: return "TCP + UDP"
+        }
+    }
+    
+    var shortName: String {
+        switch self {
+        case .tcpOnly: return "TCP"
+        case .tcpAndUdp: return "TCP+UDP"
+        }
+    }
+}
+
 class NetworkManager: ObservableObject {
     @Published var isConnected = true
     @Published var hearthstoneRunning = false
@@ -20,6 +43,7 @@ class NetworkManager: ObservableObject {
     @Published var disconnectProgress: Double = 0.0 // 断网进度 0.0-1.0
     @Published var remainingTime: Int = 0 // 剩余时间（秒）
     @Published var shortcutKey: String = "CMD+R" // 快捷键设置
+    @Published var blockingMode: BlockingMode = .tcpOnly // 阻断模式
     
     private let monitor = NWPathMonitor()
     private let queue = DispatchQueue(label: "NetworkMonitor")
@@ -39,8 +63,24 @@ class NetworkManager: ObservableObject {
         setupNetworkMonitoring()
         checkAdminPassword()
         loadShortcutKey()
+        loadBlockingMode()
         setupGlobalHotkey()
         cleanupStaleRulesOnStartup()
+    }
+    
+    // MARK: - Blocking Mode Management
+    
+    private func loadBlockingMode() {
+        if let modeString = UserDefaults.standard.string(forKey: "blockingMode"),
+           let mode = BlockingMode(rawValue: modeString) {
+            blockingMode = mode
+        }
+    }
+    
+    func setBlockingMode(_ mode: BlockingMode) {
+        blockingMode = mode
+        UserDefaults.standard.set(mode.rawValue, forKey: "blockingMode")
+        lastActionStatus = "阻断模式已设置为 \(mode.displayName)"
     }
     
     /// Clean up any stale pf rules from previous abnormal exit
@@ -161,7 +201,7 @@ class NetworkManager: ObservableObject {
                 self.isDisconnecting = true
                 self.disconnectProgress = 0.0
                 self.remainingTime = duration
-                self.lastActionStatus = "正在阻断游戏端口 (1119/3724)..."
+                self.lastActionStatus = "正在阻断游戏端口 (\(self.blockingMode.shortName) 1119/3724)..."
             }
             
             Task {
@@ -363,7 +403,9 @@ class NetworkManager: ObservableObject {
     
     
     private func executeNetworkBlockScript(duration: Int) async {
-        print("执行外部网络阻断脚本，时长: \(duration) 秒")
+        let mode = blockingMode
+        print("执行外部网络阻断脚本，时长: \(duration) 秒，模式: \(mode.displayName)")
+        DebugLogger.shared.log("阻断参数: 时长=\(duration)s, 模式=\(mode.rawValue)")
         
         // Get password from Keychain
         guard let password = loadPasswordFromKeychain() else {
@@ -385,7 +427,8 @@ class NetworkManager: ObservableObject {
         await withCheckedContinuation { continuation in
             let task = Process()
             task.launchPath = "/bin/bash"
-            task.arguments = [scriptPath, String(duration)]
+            // Pass both duration and mode to script
+            task.arguments = [scriptPath, String(duration), mode.rawValue]
             task.environment = ["SUDO_PASSWORD": password]
             
             let pipe = Pipe()
