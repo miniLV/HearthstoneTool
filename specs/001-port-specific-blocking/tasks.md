@@ -44,27 +44,27 @@
 
 ### 脚本增强
 
-- [ ] T006 [US3] 修改 `network_block_script.sh` 接收 MODE 参数
-- [ ] T007 [US3] 根据 MODE 参数生成不同的 pf 规则
+- [x] T006 [US3] 修改 `network_block_script.sh` 接收 MODE 参数 ✅
+- [x] T007 [US3] 根据 MODE 参数生成不同的 pf 规则 ✅
 
 ### Swift 配置
 
-- [ ] T008 [P] [US3] 在 `NetworkManager.swift` 中添加 `BlockingMode` 枚举
-- [ ] T009 [US3] 修改 `executeNetworkBlockScript` 方法传递 MODE 参数
-- [ ] T010 [US3] 在 UserDefaults 中保存用户的阻断模式偏好
+- [x] T008 [P] [US3] 在 `NetworkManager.swift` 中添加 `BlockingMode` 枚举 ✅
+- [x] T009 [US3] 修改 `executeNetworkBlockScript` 方法传递 MODE 参数 ✅
+- [x] T010 [US3] 在 UserDefaults 中保存用户的阻断模式偏好 ✅
 
-**检查点**: 用户可选择 TCP 或 TCP+UDP 阻断模式
+**检查点**: ✅ 用户可选择 TCP 或 TCP+UDP 阻断模式
 
 ---
 
-## 阶段 4: UI 增强（可选）
+## 阶段 4: UI 增强
 
 **目标**: 在设置界面添加阻断模式选项
 
-- [ ] T011 [US3] 在 `PasswordSetupView` 中添加阻断模式选择器
-- [ ] T012 [US4] 优化状态信息显示，包含当前阻断的端口信息
+- [x] T011 [US3] 在 `PasswordSetupView` 中添加阻断模式选择器 ✅
+- [x] T012 [US4] 优化状态信息显示，包含当前阻断的端口信息 ✅
 
-**检查点**: 用户可通过设置界面配置阻断模式
+**检查点**: ✅ 用户可通过设置界面配置阻断模式
 
 ---
 
