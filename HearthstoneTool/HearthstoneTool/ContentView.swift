@@ -71,10 +71,12 @@ struct ContentView: View {
                 }) {
                     VStack(spacing: 4) {
                         if networkManager.isDisconnecting {
-                            HStack {
-                                Text("断网中")
+                            HStack(spacing: 4) {
+                                Text(networkManager.blockingMode.shortName)
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.white.opacity(0.7))
                                 Text("\(networkManager.remainingTime)s")
-                                    .foregroundColor(.white.opacity(0.8))
+                                    .foregroundColor(.white.opacity(0.9))
                             }
                             .font(.system(size: 14, weight: .medium))
                             
@@ -82,12 +84,17 @@ struct ContentView: View {
                                 .progressViewStyle(LinearProgressViewStyle(tint: .white))
                                 .frame(height: 2)
                         } else {
-                            Text("断开炉石")
-                                .font(.system(size: 14, weight: .medium))
+                            VStack(spacing: 2) {
+                                Text("断开炉石")
+                                    .font(.system(size: 14, weight: .medium))
+                                Text(networkManager.blockingMode.shortName)
+                                    .font(.system(size: 9))
+                                    .foregroundColor(.white.opacity(0.7))
+                            }
                         }
                     }
                     .foregroundColor(.white)
-                    .frame(width: 120, height: 35)
+                    .frame(width: 120, height: 40)
                     .background(networkManager.isDisconnecting ? Color.gray : Color.red)
                     .cornerRadius(8)
                 }
