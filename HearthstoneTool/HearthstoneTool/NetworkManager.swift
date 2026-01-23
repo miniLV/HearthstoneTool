@@ -185,8 +185,11 @@ class NetworkManager: ObservableObject {
     private func isHearthstoneRunning() async -> Bool {
         return await withCheckedContinuation { continuation in
             let task = Process()
-            task.launchPath = "/usr/bin/pgrep"
-            task.arguments = ["-f", "Hearthstone"]
+            task.launchPath = "/bin/bash"
+            // Use pgrep with pattern that matches Hearthstone.app but excludes HearthstoneTool
+            // Match: Hearthstone.app/Contents/MacOS/Hearthstone
+            // Exclude: HearthstoneTool
+            task.arguments = ["-c", "/usr/bin/pgrep -f 'Hearthstone.app/Contents/MacOS/Hearthstone' 2>/dev/null"]
             
             let pipe = Pipe()
             task.standardOutput = pipe
@@ -196,9 +199,10 @@ class NetworkManager: ObservableObject {
                 let output = String(data: data, encoding: .utf8) ?? ""
                 
                 // pgrep returns process IDs if found, empty if not found
-                let isRunning = process.terminationStatus == 0 && !output.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                let trimmedOutput = output.trimmingCharacters(in: .whitespacesAndNewlines)
+                let isRunning = process.terminationStatus == 0 && !trimmedOutput.isEmpty
                 
-                print("Debug: pgrep output: '\(output.trimmingCharacters(in: .whitespacesAndNewlines))'")
+                print("Debug: pgrep Hearthstone.app output: '\(trimmedOutput)'")
                 print("Debug: termination status: \(process.terminationStatus)")
                 print("Debug: isRunning: \(isRunning)")
                 
