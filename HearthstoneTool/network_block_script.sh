@@ -83,7 +83,8 @@ inject_blocking_rule() {
     local rule="block drop out quick proto ${PROTOCOL} from any to any port {${GAME_PORTS}}"
     
     # 使用 Anchor 机制注入规则（非侵入式）
-    if ! echo "${rule}" | echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /sbin/pfctl -a "${ANCHOR}" -f - 2>/dev/null; then
+    # 注意：需要用 bash -c 来正确处理管道，将规则传给 pfctl -f -
+    if ! echo "${SUDO_PASSWORD}" | /usr/bin/sudo -S /bin/bash -c "echo '${rule}' | /sbin/pfctl -a '${ANCHOR}' -f -" 2>/dev/null; then
         echo "[ERROR] 注入阻断规则失败"
         return 1
     fi
