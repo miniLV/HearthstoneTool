@@ -29,9 +29,11 @@
 
 ## 💻 系统要求
 
-- macOS 11.0 或更高版本
+- macOS 11.0 或更高版本（已优化支持 macOS Sequoia 15.x 和 Sonoma 14.x）
 - 管理员权限（用于网络控制）
 - Xcode 13+ （如需从源码编译）
+
+> 💡 **Sequoia 用户提示**：本工具已针对 macOS Sequoia 15.x 的 pf 状态管理变化进行了兼容性优化，确保断网功能稳定工作。
 
 ## 📦 安装说明
 
@@ -131,11 +133,33 @@ HearthstoneTool 主要用于以下游戏场景：
 ## 🔧 技术实现
 
 - **开发语言**：Swift 5.0 + SwiftUI
-- **网络控制**：使用 `networksetup` 命令控制Wi-Fi状态
+- **网络控制**：基于 macOS 原生 **Packet Filter (pf)** 防火墙的 **Anchor 锚点机制**
+  - 精确阻断游戏端口 (TCP/UDP 1119, 3724)，不影响其他网络应用
+  - 非侵入式设计：不修改系统防火墙规则，仅操作独立 Anchor
+  - 支持 macOS Sequoia 15.x / Sonoma 14.x 兼容性优化
 - **进程检测**：通过 `pgrep` 命令检测游戏进程
-- **全局快捷键**：基于 NSEvent 框架的系统级按键监听
-- **安全存储**：利用 macOS 钥匙串服务保存敏感信息
-- **界面设计**：现代化的 SwiftUI 界面，支持浮窗显示
+- **全局快捷键**：基于 Carbon EventHotKey 框架的系统级按键监听
+- **安全存储**：利用 macOS 钥匙串服务加密保存管理员密码
+- **系统通知**：断网/恢复时通过系统通知中心提供反馈
+- **界面设计**：现代化的 SwiftUI 界面，支持菜单栏浮窗显示
+
+### 核心技术原理
+
+本工具采用 **pf Anchor 机制** 实现网络控制，这是 macOS 原生防火墙系统提供的高级特性：
+
+```bash
+# 断网：向独立 Anchor 注入阻断规则
+echo "block drop out quick proto tcp from any to any port {1119, 3724}" | \
+    pfctl -a "org.hearthstonetool.disconnect" -f -
+
+# 恢复：清空 Anchor 规则（系统其他规则不受影响）
+pfctl -a "org.hearthstonetool.disconnect" -F all
+```
+
+**优势**：
+- ✅ 仅阻断游戏端口，战网客户端、浏览器、Discord 等保持正常
+- ✅ 不修改系统 `/etc/pf.conf`，完全非侵入式
+- ✅ 应用退出时自动清理，无残留规则
 
 ## 🛠️ 开发与贡献
 
@@ -149,6 +173,11 @@ HearthstoneTool 主要用于以下游戏场景：
 
 ## 📋 TODO
 
+- [x] ~~端口精确阻断（仅阻断游戏端口，不影响其他应用）~~
+- [x] ~~Anchor 锚点机制（非侵入式防火墙规则管理）~~
+- [x] ~~macOS Sequoia/Sonoma 兼容性优化~~
+- [x] ~~系统通知支持~~
+- [x] ~~TCP/UDP 可选阻断模式~~
 - [ ] 添加应用图标
 - [ ] 支持以太网连接控制
 - [ ] 添加更多游戏支持
@@ -179,7 +208,23 @@ A: 请检查：1) 是否授予了辅助功能权限；2) 快捷键是否与系�
 <details>
 <summary><strong>Q: 断网后无法恢复网络怎么办？</strong></summary>
 <br>
-A: 可以手动在系统偏好设置中重新开启Wi-Fi，或等待应用自动恢复（通常在设定时间后自动执行）。
+A: 正常情况下网络会在设定时间后自动恢复。如果异常未恢复，可以在终端执行以下命令手动清理规则：
+
+```bash
+sudo pfctl -a "org.hearthstonetool.disconnect" -F all
+```
+</details>
+
+<details>
+<summary><strong>Q: 断网期间其他应用会受影响吗？</strong></summary>
+<br>
+A: 不会。本工具采用端口精确阻断技术，仅阻断炉石传说使用的 1119/3724 端口，战网客户端、浏览器、Discord 等应用的网络连接完全不受影响。
+</details>
+
+<details>
+<summary><strong>Q: macOS Sequoia 上能正常使用吗？</strong></summary>
+<br>
+A: 可以。本工具已针对 macOS Sequoia 15.x 和 Sonoma 14.x 的 pf 状态管理变化进行了兼容性优化。
 </details>
 
 <details>

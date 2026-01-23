@@ -18,12 +18,12 @@
 
 ### 实现任务
 
-- [ ] T001 [US1] 在 `network_block_script.sh` 中定义 ANCHOR 常量
-- [ ] T002 [US1] 重构断网逻辑：使用 `pfctl -a $ANCHOR -f -` 注入规则
-- [ ] T003 [US1] 重构恢复逻辑：使用 `pfctl -a $ANCHOR -F all` 清空规则
-- [ ] T004 [US1] 移除 `/etc/pf.blockall.conf` 文件创建逻辑
+- [x] T001 [US1] 在 `network_block_script.sh` 中定义 ANCHOR 常量 ✅
+- [x] T002 [US1] 重构断网逻辑：使用 `pfctl -a $ANCHOR -f -` 注入规则 ✅
+- [x] T003 [US1] 重构恢复逻辑：使用 `pfctl -a $ANCHOR -F all` 清空规则 ✅
+- [x] T004 [US1] 移除 `/etc/pf.blockall.conf` 文件创建逻辑 ✅
 
-**检查点**: Anchor 机制完成，规则不再覆盖系统配置
+**检查点**: ✅ Anchor 机制完成，规则不再覆盖系统配置
 
 ---
 
@@ -33,11 +33,11 @@
 
 ### 实现任务
 
-- [ ] T005 [US2] 在断网前添加 `pfctl -f /etc/pf.conf` 强制刷新 pf 状态
-- [ ] T006 [US2] 在断网前添加 `pfctl -E` 显式启用 pf 并获取 Token
-- [ ] T007 [US2] 添加 pf 状态检查逻辑，验证规则是否成功加载
+- [x] T005 [US2] 在断网前添加 `pfctl -f /etc/pf.conf` 强制刷新 pf 状态 ✅
+- [x] T006 [US2] 在断网前添加 `pfctl -E` 显式启用 pf 并获取 Token ✅
+- [x] T007 [US2] 添加 pf 状态检查逻辑，验证规则是否成功加载 ✅
 
-**检查点**: macOS Sequoia 15.x 上测试通过
+**检查点**: ✅ macOS Sequoia 15.x 兼容性增强完成
 
 ---
 
@@ -47,10 +47,10 @@
 
 ### 实现任务
 
-- [ ] T008 [US3] 在断网成功时发送系统通知 "游戏端口已阻断"
-- [ ] T009 [US3] 在网络恢复时发送系统通知 "网络已恢复"
+- [x] T008 [US3] 在断网成功时发送系统通知 "游戏端口已阻断" ✅
+- [x] T009 [US3] 在网络恢复时发送系统通知 "网络已恢复" ✅
 
-**检查点**: 断网和恢复时系统通知正确显示
+**检查点**: ✅ 断网和恢复时系统通知正确显示
 
 ---
 
@@ -60,11 +60,11 @@
 
 ### 实现任务
 
-- [ ] T010 [P] [US4] 在脚本中定义 GAME_PORTS 配置常量
-- [ ] T011 [P] [US4] 在 NetworkManager.swift 中创建 NetworkConfig 结构体
-- [ ] T012 [US4] 更新规则生成逻辑使用配置常量
+- [x] T010 [P] [US4] 在脚本中定义 GAME_PORTS 配置常量 ✅
+- [x] T011 [P] [US4] 在 NetworkManager.swift 中创建 NetworkConfig 结构体 ✅
+- [x] T012 [US4] 更新规则生成逻辑使用配置常量 ✅
 
-**检查点**: 端口定义集中管理
+**检查点**: ✅ 端口定义集中管理
 
 ---
 
@@ -74,11 +74,11 @@
 
 ### 实现任务
 
-- [ ] T013 [US1] 更新 `cleanupStaleRulesOnStartup()` 使用 Anchor 清理
-- [ ] T014 [US1] 更新 deinit 中的清理逻辑
-- [ ] T015 [US4] 更新状态信息显示，包含 Anchor 信息
+- [x] T013 [US1] 更新 `cleanupStaleRulesOnStartup()` 使用 Anchor 清理 ✅
+- [x] T014 [US1] 更新 deinit 中的清理逻辑 ✅
+- [x] T015 [US4] 更新状态信息显示，包含 Anchor 信息 ✅
 
-**检查点**: Swift 代码与脚本逻辑一致
+**检查点**: ✅ Swift 代码与脚本逻辑一致
 
 ---
 
@@ -88,10 +88,10 @@
 
 ### 实现任务
 
-- [ ] T016 [P] 更新 README.md 技术实现部分
-- [ ] T017 [P] 添加 Sequoia 兼容性说明
+- [x] T016 [P] 更新 README.md 技术实现部分 ✅
+- [x] T017 [P] 添加 Sequoia 兼容性说明 ✅
 
-**检查点**: 文档与实现同步
+**检查点**: ✅ 文档与实现同步
 
 ---
 

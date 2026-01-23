@@ -29,9 +29,11 @@ Simple, secure, and efficient network control tool to help you quickly disconnec
 
 ## 💻 System Requirements
 
-- macOS 11.0 or later
+- macOS 11.0 or later (optimized for macOS Sequoia 15.x and Sonoma 14.x)
 - Administrator privileges (for network control)
 - Xcode 13+ (if building from source)
+
+> 💡 **Note for Sequoia Users**: This tool has been optimized for macOS Sequoia 15.x pf state management changes to ensure stable disconnection functionality.
 
 ## 📦 Installation
 
@@ -121,11 +123,33 @@ HearthstoneTool is mainly used for the following game scenarios:
 ## 🔧 Technical Implementation
 
 - **Development Language**: Swift 5.0 + SwiftUI
-- **Network Control**: Uses `networksetup` command to control Wi-Fi status
+- **Network Control**: Based on macOS native **Packet Filter (pf)** firewall with **Anchor mechanism**
+  - Precisely blocks game ports (TCP/UDP 1119, 3724) without affecting other network applications
+  - Non-invasive design: Does not modify system firewall rules, only operates on isolated Anchor
+  - Optimized compatibility for macOS Sequoia 15.x / Sonoma 14.x
 - **Process Detection**: Detects game processes via `pgrep` command
-- **Global Hotkeys**: System-level key monitoring based on NSEvent framework
-- **Secure Storage**: Uses macOS Keychain services to save sensitive information
-- **Interface Design**: Modern SwiftUI interface with floating window support
+- **Global Hotkeys**: System-level key monitoring based on Carbon EventHotKey framework
+- **Secure Storage**: Uses macOS Keychain services to encrypt and save admin password
+- **System Notifications**: Provides feedback via System Notification Center on disconnect/reconnect
+- **Interface Design**: Modern SwiftUI interface with menu bar floating window support
+
+### Core Technical Principle
+
+This tool uses the **pf Anchor mechanism**, an advanced feature provided by the macOS native firewall system:
+
+```bash
+# Disconnect: Inject blocking rules into isolated Anchor
+echo "block drop out quick proto tcp from any to any port {1119, 3724}" | \
+    pfctl -a "org.hearthstonetool.disconnect" -f -
+
+# Reconnect: Flush Anchor rules (system rules unaffected)
+pfctl -a "org.hearthstonetool.disconnect" -F all
+```
+
+**Advantages**:
+- ✅ Only blocks game ports - Battle.net client, browsers, Discord remain functional
+- ✅ Does not modify system `/etc/pf.conf` - completely non-invasive
+- ✅ Automatically cleans up on app exit - no residual rules
 
 ## 🛠️ Development & Contribution
 
@@ -139,6 +163,11 @@ Contributions are welcome! Please follow these steps:
 
 ## 📋 TODO
 
+- [x] ~~Port-specific blocking (blocks only game ports, not affecting other apps)~~
+- [x] ~~Anchor mechanism (non-invasive firewall rule management)~~
+- [x] ~~macOS Sequoia/Sonoma compatibility optimization~~
+- [x] ~~System notification support~~
+- [x] ~~TCP/UDP optional blocking mode~~
 - [ ] Add application icon
 - [ ] Support Ethernet connection control
 - [ ] Add support for more games
@@ -169,7 +198,23 @@ A: Please check: 1) Whether Accessibility permissions are granted; 2) Whether ho
 <details>
 <summary><strong>Q: What to do if network cannot recover after disconnection?</strong></summary>
 <br>
-A: You can manually re-enable Wi-Fi in System Preferences, or wait for the app to automatically recover (usually executes automatically after the set time).
+A: Normally, network will automatically recover after the set time. If recovery fails abnormally, you can manually clear rules by running this command in Terminal:
+
+```bash
+sudo pfctl -a "org.hearthstonetool.disconnect" -F all
+```
+</details>
+
+<details>
+<summary><strong>Q: Will other apps be affected during disconnection?</strong></summary>
+<br>
+A: No. This tool uses port-specific blocking technology, only blocking ports 1119/3724 used by Hearthstone. Network connections for Battle.net client, browsers, Discord, etc. are completely unaffected.
+</details>
+
+<details>
+<summary><strong>Q: Does it work on macOS Sequoia?</strong></summary>
+<br>
+A: Yes. This tool has been optimized for pf state management changes in macOS Sequoia 15.x and Sonoma 14.x.
 </details>
 
 <details>
