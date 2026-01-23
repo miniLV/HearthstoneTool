@@ -11,6 +11,25 @@ import Combine
 import Security
 import Carbon
 
+// MARK: - Configuration
+
+/// Network configuration constants
+/// Centralized configuration for easy maintenance and future updates
+struct NetworkConfig {
+    /// Anchor name for pf rules (reverse domain format to avoid conflicts)
+    static let anchorName = "org.hearthstonetool.disconnect"
+    
+    /// Game ports used by Hearthstone (Blizzard official ports)
+    /// - 1119: Core game data stream
+    /// - 3724: Auxiliary game data stream
+    static let gamePorts: [Int] = [1119, 3724]
+    
+    /// Formatted port string for display
+    static var portsDescription: String {
+        gamePorts.map(String.init).joined(separator: "/")
+    }
+}
+
 /// 阻断模式枚举
 enum BlockingMode: String, CaseIterable {
     /// 仅阻断 TCP 连接（默认，推荐）
@@ -84,43 +103,41 @@ class NetworkManager: ObservableObject {
     }
     
     /// Clean up any stale pf rules from previous abnormal exit
+    /// Uses Anchor mechanism - only clears our specific anchor, not system rules
     private func cleanupStaleRulesOnStartup() {
-        DebugLogger.shared.log("检查并清理残留的防火墙规则...")
+        DebugLogger.shared.log("检查并清理残留的 Anchor 规则...")
+        DebugLogger.shared.log("Anchor 名称: \(NetworkConfig.anchorName)")
         
-        // Check if pf.blockall.conf exists (indicates previous abnormal exit)
-        let fileManager = FileManager.default
-        let staleRulePath = "/etc/pf.blockall.conf"
-        
-        if fileManager.fileExists(atPath: staleRulePath) {
-            DebugLogger.shared.log("发现残留规则文件，尝试恢复默认配置")
-            
-            // Try to restore default pf config (requires password, may fail silently)
-            if let password = loadPasswordFromKeychain() {
-                Task {
-                    await restoreDefaultPfConfig(password: password)
-                }
-            } else {
-                DebugLogger.shared.log("无法清理规则：未设置管理员密码")
+        // Try to flush our anchor rules (requires password, may fail silently)
+        if let password = loadPasswordFromKeychain() {
+            Task {
+                await flushAnchorRules(password: password)
             }
         } else {
-            DebugLogger.shared.log("无残留规则，启动正常")
+            DebugLogger.shared.log("无法清理规则：未设置管理员密码（首次启动正常）")
         }
     }
     
-    /// Restore default pf configuration
-    private func restoreDefaultPfConfig(password: String) async {
+    /// Flush anchor rules (non-invasive cleanup)
+    /// Only clears rules in our specific anchor, preserving all system rules
+    private func flushAnchorRules(password: String) async {
+        let anchor = NetworkConfig.anchorName
+        let command = "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -a '\(anchor)' -F all 2>/dev/null"
+        
         let task = Process()
         task.launchPath = "/bin/bash"
-        task.arguments = ["-c", "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -f /etc/pf.conf 2>/dev/null"]
+        task.arguments = ["-c", command]
         
         do {
             try task.run()
             task.waitUntilExit()
             if task.terminationStatus == 0 {
-                DebugLogger.shared.log("默认防火墙配置已恢复")
+                DebugLogger.shared.log("Anchor 规则已清理: \(anchor)")
+            } else {
+                DebugLogger.shared.log("Anchor 清理返回非零状态（可能无残留规则）")
             }
         } catch {
-            DebugLogger.shared.log("恢复默认配置失败: \(error)")
+            DebugLogger.shared.log("清理 Anchor 规则失败: \(error)")
         }
     }
     
@@ -135,11 +152,13 @@ class NetworkManager: ObservableObject {
         progressTimer?.invalidate()
         unregisterGlobalHotkey()
         
-        // Cleanup pf rules on normal exit
+        // Cleanup anchor rules on normal exit (non-invasive)
         if let password = loadPasswordFromKeychain() {
+            let anchor = NetworkConfig.anchorName
+            let command = "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -a '\(anchor)' -F all 2>/dev/null"
             let task = Process()
             task.launchPath = "/bin/bash"
-            task.arguments = ["-c", "echo '\(password)' | /usr/bin/sudo -S /sbin/pfctl -f /etc/pf.conf 2>/dev/null"]
+            task.arguments = ["-c", command]
             try? task.run()
         }
     }
@@ -201,7 +220,7 @@ class NetworkManager: ObservableObject {
                 self.isDisconnecting = true
                 self.disconnectProgress = 0.0
                 self.remainingTime = duration
-                self.lastActionStatus = "正在阻断游戏端口 (\(self.blockingMode.shortName) 1119/3724)..."
+                self.lastActionStatus = "正在阻断游戏端口 (\(self.blockingMode.shortName) \(NetworkConfig.portsDescription))..."
             }
             
             Task {
