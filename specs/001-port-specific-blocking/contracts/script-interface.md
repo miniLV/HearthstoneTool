@@ -1,5 +1,8 @@
 # Script Interface Contract: network_block_script.sh
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Version**: 2.0.0  
 **Date**: 2025-12-26
 
@@ -106,4 +109,3 @@ exit_code: 1
 - v1.x 脚本仅接受 `DURATION` 参数
 - v2.0 添加可选 `MODE` 参数，默认值保持 v1.x 行为
 - 现有 Swift 代码无需修改即可使用 v2.0 脚本
-

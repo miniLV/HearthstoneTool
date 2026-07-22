@@ -1,311 +1,226 @@
-//
-//  ContentView.swift
-//  HearthstoneTool
-//
-//  Created by tyrion.liang on 2025/8/23.
-//
-
 import SwiftUI
+import AppKit
 
 struct ContentView: View {
-    @StateObject private var networkManager = NetworkManager()
-    @State private var showingPasswordSetup = false
-    @State private var disconnectDuration = 20 // 默认20秒
-    
+    @StateObject private var networkManager = NetworkManager.shared
+
     var body: some View {
-        VStack(spacing: 8) {
-            // 标题栏
+        VStack(spacing: 10) {
             HStack {
-                Text("炉石拔线工具")
+                Text("炉石战斗跳过工具")
                     .font(.headline)
                     .fontWeight(.medium)
+
                 Spacer()
-                
-                // 状态指示器和设置按钮
+
+                Circle()
+                    .fill(networkManager.hearthstoneRunning ? Color.green : Color.red)
+                    .frame(width: 8, height: 8)
+                    .help(networkManager.hearthstoneRunning ? "炉石传说正在运行" : "未检测到炉石传说")
+
+                SettingsLink {
+                    Text("⚙️")
+                }
+                .buttonStyle(.borderless)
+                .foregroundColor(networkManager.controllerReady ? .green : .orange)
+                .help("控制器与快捷键设置")
+            }
+
+            Button {
+                networkManager.skipCombat()
+            } label: {
                 HStack(spacing: 8) {
-                    Circle()
-                        .fill(networkManager.hearthstoneRunning ? Color.green : Color.red)
-                        .frame(width: 8, height: 8)
-                    
-                    Button("⚙️") {
-                        showingPasswordSetup = true
+                    if networkManager.isBusy {
+                        ProgressView()
+                            .controlSize(.small)
                     }
-                    .buttonStyle(.borderless)
-                    .foregroundColor(networkManager.hasAdminPassword ? .green : .orange)
+                    Text(networkManager.primaryActionTitle)
+                        .font(.system(size: 14, weight: .medium))
                 }
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background(networkManager.isBusy ? Color.gray : Color.red)
+                .cornerRadius(8)
             }
-            
-            // 主要操作区域
-            HStack(spacing: 12) {
-                // 左侧时长设置
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("时长")
-                        .font(.caption)
-                        .foregroundColor(.gray)
-                    
-                    HStack(spacing: 4) {
-                        TextField("20", value: $disconnectDuration, format: .number)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 45)
-                        Text("秒")
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-                }
-                
-                Spacer()
-                
-                // 右侧断网按钮
-                Button(action: {
-                    networkManager.checkHearthstoneStatus()
-                    
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        if !networkManager.hearthstoneRunning {
-                            networkManager.showUserMessage("请先启动炉石传说游戏")
-                        } else if !networkManager.hasAdminPassword {
-                            networkManager.showUserMessage("请先设置管理员密码")
-                        } else {
-                            networkManager.toggleConnection(duration: disconnectDuration)
-                        }
-                    }
-                }) {
-                    VStack(spacing: 4) {
-                        if networkManager.isDisconnecting {
-                            HStack(spacing: 4) {
-                                Text(networkManager.blockingMode.shortName)
-                                    .font(.system(size: 10))
-                                    .foregroundColor(.white.opacity(0.7))
-                                Text("\(networkManager.remainingTime)s")
-                                    .foregroundColor(.white.opacity(0.9))
-                            }
-                            .font(.system(size: 14, weight: .medium))
-                            
-                            ProgressView(value: networkManager.disconnectProgress)
-                                .progressViewStyle(LinearProgressViewStyle(tint: .white))
-                                .frame(height: 2)
-                        } else {
-                            VStack(spacing: 2) {
-                                Text("断开炉石")
-                                    .font(.system(size: 14, weight: .medium))
-                                Text(networkManager.blockingMode.shortName)
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.white.opacity(0.7))
-                            }
-                        }
-                    }
-                    .foregroundColor(.white)
-                    .frame(width: 120, height: 40)
-                    .background(networkManager.isDisconnecting ? Color.gray : Color.red)
-                    .cornerRadius(8)
-                }
-                .disabled(networkManager.isDisconnecting)
-            }
-            
-            // 底部状态信息
+            .buttonStyle(.plain)
+            .disabled(networkManager.isBusy)
+
             if !networkManager.lastActionStatus.isEmpty {
                 Text(networkManager.lastActionStatus)
                     .font(.caption)
-                    .foregroundColor(.blue)
+                    .foregroundColor(networkManager.actionState == .failed ? .red : .blue)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }
         }
         .padding(12)
-        .onAppear {
-            networkManager.checkHearthstoneStatus()
-        }
-        .sheet(isPresented: $showingPasswordSetup) {
-            PasswordSetupView(networkManager: networkManager)
+        .task {
+            while !Task.isCancelled {
+                networkManager.checkHearthstoneStatus()
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+            }
         }
     }
 }
 
-
-struct PasswordSetupView: View {
+struct ControllerSettingsView: View {
     @ObservedObject var networkManager: NetworkManager
-    @State private var password = ""
-    @State private var showPassword = false
-    @State private var shortcutInput = ""
-    @Environment(\.dismiss) private var dismiss
-    
+
+    @State private var endpoint = ""
+    @State private var secret = ""
+    @State private var showSecret = false
+    @State private var shortcut = ""
+
     var body: some View {
-        VStack(spacing: 20) {
-            // Header
-            HStack {
-                Button("取消") {
-                    dismiss()
-                }
-                Spacer()
-                Text("管理员密码设置")
-                    .font(.headline)
-                Spacer()
-                Button("保存") {
-                    networkManager.setAdminPassword(password)
-                    dismiss()
-                }
-                .disabled(password.isEmpty)
-            }
-            .padding()
-            
-            // Password input section
-            VStack(alignment: .leading, spacing: 10) {
-                Text("密码设置")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
+        ScrollView {
+            VStack(spacing: 18) {
                 HStack {
-                    Group {
-                        if showPassword {
-                            TextField("请输入管理员密码", text: $password)
-                        } else {
-                            SecureField("请输入管理员密码", text: $password)
-                        }
-                    }
-                    .textFieldStyle(.roundedBorder)
-                    
-                    Button(action: {
-                        showPassword.toggle()
-                    }) {
-                        Image(systemName: showPassword ? "eye.slash" : "eye")
-                            .foregroundColor(.gray)
+                    Text("本地控制器设置")
+                        .font(.headline)
+                    Spacer()
+                    Button("保存") {
+                        saveControllerSettings()
                     }
                 }
-            }
-            .padding(.horizontal)
-            
-            // Current password section
-            if networkManager.hasAdminPassword {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("当前密码")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                    
-                    HStack {
-                        Group {
-                            if showPassword, let currentPassword = networkManager.getAdminPassword() {
-                                Text(currentPassword)
-                                    .font(.system(.body, design: .monospaced))
-                            } else {
-                                Text("••••••••")
-                                    .font(.system(.body, design: .monospaced))
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                        .background(Color.gray.opacity(0.1))
-                        .cornerRadius(8)
-                        
-                        Button("清除") {
-                            networkManager.clearAdminPassword()
-                            password = ""
-                            dismiss()
-                        }
-                        .foregroundColor(.red)
-                    }
+
+                if !networkManager.lastActionStatus.isEmpty {
+                    Text(networkManager.lastActionStatus)
+                        .font(.caption)
+                        .foregroundColor(networkManager.actionState == .failed ? .red : .blue)
+                        .multilineTextAlignment(.center)
                 }
-                .padding(.horizontal)
-            }
-            
-            // Shortcut key configuration section
-            VStack(alignment: .leading, spacing: 10) {
-                Text("快捷键设置")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
-                HStack {
-                    TextField("输入快捷键 (如: CMD+R)", text: $shortcutInput)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit {
-                            if !shortcutInput.isEmpty {
-                                networkManager.setShortcutKey(shortcutInput.uppercased())
-                            }
-                        }
-                    
-                    Button("设置") {
-                        if !shortcutInput.isEmpty {
-                            networkManager.setShortcutKey(shortcutInput.uppercased())
-                        }
-                    }
-                    .disabled(shortcutInput.isEmpty)
-                }
-                
-                Text("当前快捷键: \(networkManager.shortcutKey)")
-                    .font(.caption)
-                    .foregroundColor(.gray)
-                
-                Text("支持的修饰键: CMD, CTRL, OPT, SHIFT")
-                    .font(.caption2)
-                    .foregroundColor(.gray)
-            }
-            .padding(.horizontal)
-            
-            // Blocking mode configuration section
-            VStack(alignment: .leading, spacing: 10) {
-                Text("阻断模式")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
-                Picker("阻断模式", selection: Binding(
-                    get: { networkManager.blockingMode },
-                    set: { networkManager.setBlockingMode($0) }
-                )) {
-                    ForEach(BlockingMode.allCases, id: \.self) { mode in
-                        Text(mode.displayName).tag(mode)
-                    }
-                }
-                .pickerStyle(.segmented)
-                
-                Text("TCP+UDP 模式可更彻底地断开连接，但通常仅 TCP 即可")
-                    .font(.caption)
-                    .foregroundColor(.gray)
-            }
-            .padding(.horizontal)
-            
-            // Debug console section
-            DebugConsoleView()
-                .padding(.horizontal)
-            
-            // Exit app section
-            VStack(alignment: .leading, spacing: 10) {
-                Text("应用控制")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
+
+                controllerSection
+                shortcutSection
+                DebugConsoleView()
+                riskSection
+
                 Button("退出应用") {
-                    exit(0)
+                    NSApplication.shared.terminate(nil)
                 }
                 .foregroundColor(.red)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.red.opacity(0.1))
+                .padding(.vertical, 8)
+                .background(Color.red.opacity(0.08))
                 .cornerRadius(8)
             }
-            .padding(.horizontal)
-            
-            // Description section
-            VStack(alignment: .leading, spacing: 8) {
-                Text("说明")
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("• 此密码用于执行需要管理员权限的网络阻断操作")
-                    Text("• 密码将安全地保存在本地，不会上传到任何服务器")
-                }
-                .font(.caption)
-                .foregroundColor(.gray)
-            }
-            .padding(.horizontal)
-            
-            Spacer()
+            .padding(20)
         }
+        .frame(minWidth: 520, maxWidth: 520, minHeight: 600)
         .onAppear {
-            if let currentPassword = networkManager.getAdminPassword() {
-                password = currentPassword
-            }
-            shortcutInput = networkManager.shortcutKey
+            endpoint = networkManager.controllerEndpoint
+            secret = networkManager.getControllerSecret() ?? ""
+            shortcut = networkManager.shortcutKey
         }
+    }
+
+    private var controllerSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Clash-compatible Controller")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+
+            TextField("例如 http://127.0.0.1:53378", text: $endpoint)
+                .textFieldStyle(.roundedBorder)
+
+            HStack {
+                Group {
+                    if showSecret {
+                        TextField("可选的 controller secret", text: $secret)
+                    } else {
+                        SecureField("可选的 controller secret", text: $secret)
+                    }
+                }
+                .textFieldStyle(.roundedBorder)
+
+                Button {
+                    showSecret.toggle()
+                } label: {
+                    Image(systemName: showSecret ? "eye.slash" : "eye")
+                }
+                .buttonStyle(.borderless)
+            }
+
+            HStack {
+                Button("保存设置") {
+                    saveControllerSettings()
+                }
+
+                Button("测试控制器") {
+                    guard saveControllerSettings() else { return }
+                    networkManager.testController()
+                }
+                .disabled(networkManager.isBusy)
+
+                Button("检查游戏服连接") {
+                    guard saveControllerSettings() else { return }
+                    networkManager.inspectHearthstoneConnections()
+                }
+                .disabled(networkManager.isBusy)
+
+                if networkManager.hasControllerSecret {
+                    Button("清除密钥") {
+                        networkManager.clearControllerSecret()
+                        secret = ""
+                    }
+                    .foregroundColor(.red)
+                }
+            }
+
+            Text("仅允许带端口的本机地址（127.0.0.1、localhost 或 ::1）；可省略 http://。应用不会安装或下载代理核心。")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            Text("前置条件：可信的 Clash-compatible 核心已开启 TUN、external-controller、secret，并设置 find-process-mode: always。工具还会读取本次炉石启动生成的 GameNetLogger.log，只用其中的游戏服 IP 与端口核对连接；日志缺失或无法证明属于本次启动时会安全拒绝操作。")
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var shortcutSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("全局快捷键")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+
+            HStack {
+                TextField("例如 CMD+R", text: $shortcut)
+                    .textFieldStyle(.roundedBorder)
+                Button("设置") {
+                    networkManager.setShortcutKey(shortcut.uppercased())
+                }
+                .disabled(shortcut.isEmpty)
+            }
+
+            Text("当前：\(networkManager.shortcutKey)；\(networkManager.hotKeyReady ? "已注册" : "未注册/有冲突")。支持 CMD、CTRL、OPT、SHIFT、F1–F12 与方向键。")
+                .font(.caption)
+                .foregroundColor(networkManager.hotKeyReady ? .secondary : .red)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var riskSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("使用边界")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+            Text("按钮只会在两次本场游戏服日志证据和两次 controller 快照都稳定、且都唯一指向同一条炉石 TCP 连接时发送一次关闭请求；无法确认时会拒绝操作，不会退化成全局断网。")
+            Text("应用只读取游戏服端点，不读取或推断炉石的战斗阶段；是否处于目标战斗阶段仍由你在按键前确认。")
+            Text("主动重连可能违反 Blizzard 服务条款并带来账号风险。请勿在天梯、赛事或不知情玩家参与的公开对局中测试。")
+        }
+        .font(.caption)
+        .foregroundColor(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @discardableResult
+    private func saveControllerSettings() -> Bool {
+        let saved = networkManager.saveControllerSettings(endpoint: endpoint, secret: secret)
+        if saved {
+            endpoint = networkManager.controllerEndpoint
+        }
+        return saved
     }
 }
 

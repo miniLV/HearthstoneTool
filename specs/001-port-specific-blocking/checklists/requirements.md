@@ -1,5 +1,8 @@
 # Specification Quality Checklist: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Purpose**: Validate specification completeness and quality before proceeding to planning  
 **Created**: 2025-12-26  
 **Feature**: [spec.md](../spec.md)
@@ -54,4 +57,3 @@ Based on analysis of the research report and current implementation:
 - ✅ 规格说明已通过所有验证项
 - 📋 功能规格已准备好进入 `/speckit.plan` 阶段
 - 🔧 技术可行性已通过当前项目实现和研究报告双重验证
-

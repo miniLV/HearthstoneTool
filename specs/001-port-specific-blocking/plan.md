@@ -1,5 +1,8 @@
 # Implementation Plan: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Branch**: `001-port-specific-blocking` | **Date**: 2025-12-26 | **Spec**: [spec.md](./spec.md)  
 **Input**: Feature specification from `/specs/001-port-specific-blocking/spec.md`
 
@@ -174,4 +177,3 @@ echo "$RULE" > /etc/pf.blockall.conf
 | Phase 3 | 30 分钟 | 清理逻辑和启动检查 |
 | Phase 4 | 15 分钟 | 状态文本更新 |
 | **总计** | **~2 小时** | |
-

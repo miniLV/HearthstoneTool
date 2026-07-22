@@ -1,5 +1,8 @@
 # Data Model: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Branch**: `001-port-specific-blocking` | **Date**: 2025-12-26
 
 ## Overview
@@ -154,4 +157,3 @@ Used for restoration after blocking session ends.
 - 现有 `network_block_script.sh` 参数接口保持兼容
 - 新增的第二参数 `MODE` 为可选，默认为 `tcp`
 - 无需数据迁移
-

@@ -1,262 +1,111 @@
 # HearthstoneTool
 
-<div align="center">
+macOS 炉石传说酒馆战棋“一键跳过战斗动画”工具。
 
-![Platform](https://img.shields.io/badge/platform-macOS-blue)
-![Swift](https://img.shields.io/badge/Swift-5.0-orange)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
+它不再使用 PF、固定端口或定时断开网络。应用先从**本次炉石进程启动后创建的** `GameNetLogger.log` 读取当前游戏服端点，再用这个 IP 与端口连续核对两次 Clash-compatible controller 快照；只有两份日志证据和两次连接身份都稳定且唯一匹配时，才关闭该连接一次，让客户端自行重连。
 
-**一个专为炉石传说玩家设计的智能断网重连工具**
+> 目前状态：当前 Mac 已用生产客户端读通真实 ClashX Pro controller，并用“本次启动日志证据 + 合成 Hearthstone 路径 TCP 流”跑通精确选择、单次 ID 关闭和 EOF；真实炉石跳动画仍未实测，不能视为官方支持或账号安全保证。
 
-简单、安全、高效的网络控制工具，帮助你在关键时刻快速断开网络连接
+[English](README_EN.md)
 
-[🇨🇳 中文](README.md) • [🇺🇸 English](README_EN.md)
+## 安全特性
 
-[功能特色](#功能特色) • [安装说明](#安装说明) • [使用方法](#使用方法) • [常见问题](#常见问题)
+- controller 地址只能是带端口的 `127.0.0.1`、`localhost` 或 `::1`，不允许远程地址。
+- controller secret 只保存在 macOS 钥匙串，不写日志。
+- 不保存管理员密码，不执行 `sudo`，不调用 `pfctl`，不切换 Wi-Fi。
+- 不使用 `1119/3724`、固定 IP、固定等待时间或“关闭全部连接”兜底。
+- 不解析玩家、卡牌或战斗阶段；日志中的原始 IP、连接 ID、game/client/spectate 字段不会进入应用日志。
+- 本次启动日志无法证明、目标缺失、候选不唯一、两份证据或两次快照变化、返回异常时，直接拒绝操作。
 
-</div>
+## 系统要求
 
-## 🎮 功能特色
+- macOS 15.1 或更高版本。
+- 一个由你自行取得并确认可信的 Clash/Mihomo-compatible 核心或客户端。
+- 该核心已接管 Hearthstone 流量，并提供 Clash-compatible HTTP controller API。
 
-- **🚀 一键断网**：智能检测炉石传说运行状态，一键执行网络断开操作
-- **⏱️ 精确计时**：自定义断网时长（默认20秒），精确到秒的计时控制
-- **⌨️ 快捷键支持**：全局快捷键（默认 `CMD+R`），支持自定义按键组合
-- **🔒 安全认证**：管理员密码安全存储在macOS钥匙串中，保障系统安全
-- **📊 实时反馈**：可视化进度条和倒计时，实时显示断网状态
-- **🎯 游戏检测**：自动检测炉石传说是否运行，避免误操作
-- **⚙️ 个性化设置**：支持快捷键自定义、密码管理等个人偏好设置
+应用不会下载、安装、更新或管理代理核心。截至 2026-07-22，`MetaCubeX/mihomo` 默认分支与历史 Go Core 标签内容不一致；来源问题澄清前，不要无固定版本地克隆并以高权限运行其默认分支。
 
-## 💻 系统要求
+## 一次性设置
 
-- macOS 11.0 或更高版本（已优化支持 macOS Sequoia 15.x 和 Sonoma 14.x）
-- 管理员权限（用于网络控制）
-- Xcode 13+ （如需从源码编译）
+在你信任的 Clash-compatible 客户端中启用以下能力。实际配置位置由客户端决定：
 
-> 💡 **Sequoia 用户提示**：本工具已针对 macOS Sequoia 15.x 的 pf 状态管理变化进行了兼容性优化，确保断网功能稳定工作。
-
-## 📦 安装说明
-
-### 方法一：下载预编译版本
-1. 前往 [Releases](../../releases) 页面
-2. 下载最新版本的 `HearthstoneTool.dmg`
-3. 双击安装包，将应用拖拽到 `Applications` 文件夹
-
-#### ⚠️ 安全提示处理
-由于应用未经过Apple官方签名，首次运行时会遇到安全提示。常见的错误信息包括：
-
-**错误信息1：损坏提示**
-```
-"HearthstoneTool" is damaged and can't be opened. 
-You should eject the disk image.
+```yaml
+external-controller: 127.0.0.1:9090
+secret: "请使用随机且足够长的本地密钥"
+find-process-mode: always
+tun:
+  enable: true
 ```
 
-**错误信息2：验证失败**
-```
-"HearthstoneTool" cannot be opened because Apple could not verify 
-"HearthstoneTool" is free of malware that may harm your Mac.
-```
+同时确保：
 
-**解决方法1：通过右键打开（推荐）**
-1. **右键点击应用** → 选择 **"打开"**
-2. 会弹出警告对话框，点击 **"打开"**
-3. 或者在 **系统偏好设置** → **安全性与隐私** → **通用** 中点击 **"仍要打开"**
+1. controller 只监听 loopback，不开放到局域网。
+2. Hearthstone 流量确实经过 TUN。
+3. 建议 Hearthstone 使用 `DIRECT` 以避免额外延迟；选择器按连接 ID 工作，不强制路由名称，诊断日志会标记 `direct` 或 `proxied`。
+4. 保留你原有客户端的 DNS、路由和代理配置，不要用上面的片段覆盖完整配置。
 
-**解决方法2：命令行移除隔离属性**
-```bash
-# 如果应用已安装到Applications文件夹：
-sudo xattr -rd com.apple.quarantine /Applications/HearthstoneTool.app
-```
+然后在 HearthstoneTool 设置页：
 
-**解决方法3：系统设置临时允许**
-1. **系统偏好设置** → **安全性与隐私** → **通用**
-2. 将 **"允许从以下位置下载的应用"** 改为 **"任何来源"**（需要先解锁）
-3. 运行应用后可改回原设置
+1. 填写 `http://127.0.0.1:9090` 和同一个 secret。
+2. 点击“测试控制器”。
+3. 炉石进入酒馆战棋对局后点击“检查游戏服连接”，先确认工具找到本次启动生成的游戏服证据和唯一连接。
+4. 只有诊断显示唯一游戏服候选时，主按钮或全局快捷键才会执行单连接关闭。
 
-> 💡 **提示**：这些错误是macOS正常的安全机制，使用方法1最安全简单。完成授权后，应用就可以正常启动了。
+## 选择规则
 
-### 方法二：从源码编译
-```bash
-# 克隆仓库
-git clone git@github.com:miniLV/HearthstoneTool.git
-cd HearthstoneTool
+当前版本只有一条选择路径，没有“猜第一条连接”的兜底：
 
-# 使用 Xcode 打开项目
-open HearthstoneTool.xcodeproj
+- `GameNetLogger.log` 的创建与修改时间都不得早于当前炉石进程启动时间，也不得晚于本机当前时间超过 2 秒；多个同样新的日志会拒绝操作。
+- 只解析最后一条 `Network.GotoGameServe() - address=` 的 IP 与端口；`3724` 是当前历史对局的观测值，不是硬编码条件。
+- 进程路径以 `/Hearthstone.app/Contents/MacOS/Hearthstone` 结尾；仅当路径缺失时，才接受精确进程名 `Hearthstone`。
+- `network` 为 TCP。
+- `host` 为空，来源/目标 IP、端口和连接 ID 都合法，目标端点与本场日志完全一致。
+- 执行顺序固定为“日志证据 E1 → 快照 C1 → 日志证据 E2 → 快照 C2”；两次端点、连接 ID 和不可变连接身份必须一致。
+- 字节计数、开始时间、代理链和规则等可变观测值不参与身份比较。
 
-# 在 Xcode 中构建并运行
-```
+本机 2026-07-04 的三场真实酒馆战棋历史日志都在连接游戏服前记录了明确端点，端口均为 `3724`。工具读取实际记录值而不是依赖该端口。若当前炉石版本不再记录这一证据，应用会拒绝操作；不要放宽成“关闭第一条炉石连接”。
 
-## 🚀 使用方法
-
-### 首次设置
-1. **启动应用**：双击应用图标或从启动台启动
-2. **设置管理员密码**：点击右上角 ⚙️ 图标，输入你的macOS管理员密码
-3. **启动炉石传说**：确保炉石传说游戏正在运行（状态指示器会显示绿色）
-
-### 基本操作
-1. **设置时长**：在左侧输入框中设置断网时长（秒）
-2. **执行断网**：点击红色"断开炉石"按钮
-3. **观察进度**：实时查看断网倒计时和进度条
-4. **自动恢复**：时间到达后网络将自动恢复
-
-### 快捷键操作
-- **默认快捷键**：`CMD+R` 一键断网
-- **自定义快捷键**：在设置中可修改为其他组合键
-- **支持的修饰键**：CMD, CTRL, OPT, SHIFT
-- **示例组合**：`CMD+SHIFT+D`, `CTRL+ALT+Q` 等
-
-### 设置面板功能
-在设置面板中你可以：
-- 🔐 **密码管理**：设置、查看、清除管理员密码
-- ⌨️ **快捷键配置**：自定义全局快捷键组合
-- 🚪 **退出应用**：安全关闭应用程序
-
-## 🎯 使用场景
-
-HearthstoneTool 主要用于以下游戏场景：
-- **竞技场选择**：在不满意的选择时快速重置
-- **对战策略调整**：关键时刻需要重新思考策略
-- **网络问题模拟**：测试游戏的重连机制
-- **紧急情况处理**：快速脱离不利局面
-
-## ⚠️ 注意事项
-
-- 🔴 **仅供炉石传说爱好者学习和测试使用**，请遵守游戏服务条款
-- 🎮 **专为炉石传说设计**，请勿用于其他游戏或非法用途
-- ⚖️ **使用风险自负**，开发者不承担任何因使用本工具产生的后果
-- 🔒 需要授予应用**辅助功能权限**以支持全局快捷键
-- 🛡️ 管理员密码仅用于网络控制，安全存储在本地钥匙串
-- 📱 应用会检测炉石传说运行状态，确保安全操作
-- ⏰ 断网操作不可中途取消，请谨慎设置时长
-
-## 🔧 技术实现
-
-- **开发语言**：Swift 5.0 + SwiftUI
-- **网络控制**：基于 macOS 原生 **Packet Filter (pf)** 防火墙的 **Anchor 锚点机制**
-  - 精确阻断游戏端口 (TCP/UDP 1119, 3724)，不影响其他网络应用
-  - 非侵入式设计：不修改系统防火墙规则，仅操作独立 Anchor
-  - 支持 macOS Sequoia 15.x / Sonoma 14.x 兼容性优化
-- **进程检测**：通过 `pgrep` 命令检测游戏进程
-- **全局快捷键**：基于 Carbon EventHotKey 框架的系统级按键监听
-- **安全存储**：利用 macOS 钥匙串服务加密保存管理员密码
-- **系统通知**：断网/恢复时通过系统通知中心提供反馈
-- **界面设计**：现代化的 SwiftUI 界面，支持菜单栏浮窗显示
-
-### 核心技术原理
-
-本工具采用 **pf Anchor 机制** 实现网络控制，这是 macOS 原生防火墙系统提供的高级特性：
+## 构建与测试
 
 ```bash
-# 断网：向独立 Anchor 注入阻断规则
-echo "block drop out quick proto tcp from any to any port {1119, 3724}" | \
-    pfctl -a "org.hearthstonetool.disconnect" -f -
-
-# 恢复：清空 Anchor 规则（系统其他规则不受影响）
-pfctl -a "org.hearthstonetool.disconnect" -F all
+xcodebuild \
+  -project HearthstoneTool/HearthstoneTool.xcodeproj \
+  -scheme HearthstoneTool \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/HearthstoneTool-derived \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-**优势**：
-- ✅ 仅阻断游戏端口，战网客户端、浏览器、Discord 等保持正常
-- ✅ 不修改系统 `/etc/pf.conf`，完全非侵入式
-- ✅ 应用退出时自动清理，无残留规则
-
-## 🛠️ 开发与贡献
-
-欢迎贡献代码！请遵循以下步骤：
-
-1. Fork 本仓库
-2. 创建功能分支：`git checkout -b feature/AmazingFeature`
-3. 提交更改：`git commit -m 'Add some AmazingFeature'`
-4. 推送到分支：`git push origin feature/AmazingFeature`
-5. 创建 Pull Request
-
-## 📋 TODO
-
-- [x] ~~端口精确阻断（仅阻断游戏端口，不影响其他应用）~~
-- [x] ~~Anchor 锚点机制（非侵入式防火墙规则管理）~~
-- [x] ~~macOS Sequoia/Sonoma 兼容性优化~~
-- [x] ~~系统通知支持~~
-- [x] ~~TCP/UDP 可选阻断模式~~
-- [ ] 添加应用图标
-- [ ] 支持以太网连接控制
-- [ ] 添加更多游戏支持
-- [ ] 优化全局快捷键功能
-- [ ] 添加使用统计功能
-- [ ] 支持多语言界面
-
-## ❓ 常见问题
-
-<details>
-<summary><strong>Q: 应用显示"无法验证开发者"怎么办？</strong></summary>
-<br>
-A: 这是正常的macOS安全机制。请按照安装说明中的"安全提示处理"步骤操作：进入系统偏好设置 → 安全性与隐私 → 点击"仍要打开"。
-</details>
-
-<details>
-<summary><strong>Q: 应用要求输入管理员密码是否安全？</strong></summary>
-<br>
-A: 完全安全。密码仅用于执行网络控制命令，使用 macOS 钥匙串加密存储，应用本身不会上传或泄露任何信息。
-</details>
-
-<details>
-<summary><strong>Q: 为什么快捷键不工作？</strong></summary>
-<br>
-A: 请检查：1) 是否授予了辅助功能权限；2) 快捷键是否与系统快捷键冲突；3) 炉石传说是否正在运行。
-</details>
-
-<details>
-<summary><strong>Q: 断网后无法恢复网络怎么办？</strong></summary>
-<br>
-A: 正常情况下网络会在设定时间后自动恢复。如果异常未恢复，可以在终端执行以下命令手动清理规则：
+纯单元测试使用注入的 HTTP 响应，不连接真实 controller，也不会修改游戏或网络：
 
 ```bash
-sudo pfctl -a "org.hearthstonetool.disconnect" -F all
+xcodebuild \
+  -project HearthstoneTool/HearthstoneTool.xcodeproj \
+  -scheme HearthstoneTool \
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/HearthstoneTool-derived \
+  CODE_SIGNING_ALLOWED=NO \
+  -only-testing:HearthstoneToolTests test
 ```
-</details>
 
-<details>
-<summary><strong>Q: 断网期间其他应用会受影响吗？</strong></summary>
-<br>
-A: 不会。本工具采用端口精确阻断技术，仅阻断炉石传说使用的 1119/3724 端口，战网客户端、浏览器、Discord 等应用的网络连接完全不受影响。
-</details>
+2026-07-22 在当前 Mac 上完成了两轮受控机制验证：生产 Swift 客户端成功读取 ClashX Pro `7f529a` 的真实连接表；第二轮同时生成符合本次启动时间约束的合成 `GameNetLogger.log` 和 Hearthstone 路径 TCP 流，生产解析器连续两次取得相同证据并精确选中唯一连接，只发送一次 DELETE，目标 ID 消失且进程实际收到 EOF。诊断只输出 IP 地址族与端口。临时进程、日志、源码和二进制随后全部删除。该结果证明日志支持的单连接关闭机制，不证明真实炉石一定跳过动画。
 
-<details>
-<summary><strong>Q: macOS Sequoia 上能正常使用吗？</strong></summary>
-<br>
-A: 可以。本工具已针对 macOS Sequoia 15.x 和 Sonoma 14.x 的 pf 状态管理变化进行了兼容性优化。
-</details>
+## 已知边界
 
-<details>
-<summary><strong>Q: 支持哪些版本的炉石传说？</strong></summary>
-<br>
-A: 支持官方版本、测试版本等所有主流炉石传说客户端。
-</details>
+- 应用不负责启动、配置或清理 TUN；这些属于用户选择的 controller 客户端。
+- 应用只读取本场游戏服端点，不读取或推断对局阶段；用户必须自行确认按键时机。
+- `GameNetLogger.log` 缺失、未启用、权限不足或无法证明为本次启动生成时，按钮会安全不执行。
+- controller 接受请求且 ID 消失仍不能排除目标恰好自然结束；真实炉石是否进入期望重连分支必须看游戏表现。
+- 不支持 UNIX domain socket controller；第一版只支持严格 loopback HTTP。
+- Hearthstone 更新可能改变进程或连接特征，届时应用会安全拒绝。
+- 旧工具遗留的 root 所有 PF 文件不由本应用加载、修改或删除。
 
-## ⚖️ 免责声明
+## 条款与账号风险
 
-- **📋 使用目的**：本工具专为炉石传说爱好者提供网络控制功能，仅供学习、测试和个人使用
-- **🚫 禁止用途**：严禁将本工具用于其他游戏、商业用途或任何违法行为
-- **⚠️ 风险提示**：使用本工具可能影响游戏体验，请确保符合暴雪娱乐的服务条款
-- **🛡️ 责任限制**：开发者不对因使用本工具造成的账号封禁、数据丢失或其他任何损失承担责任
-- **📞 争议解决**：如有争议或投诉，请通过GitHub Issues联系，开发者将积极配合处理
+主动断开连接以提前结束动画可能被 Blizzard 解释为影响或便利游戏玩法的未授权方法。请勿把本工具描述为“无封号风险”或“官方允许”。不要在天梯、赛事或有不知情玩家参与的公开对局中进行重复测试。
 
-## 📄 许可证
+研究依据和验证计划见：
 
-本项目基于 MIT 许可证开源 - 查看 [LICENSE](LICENSE) 文件了解详情。
-
-## 🙏 致谢
-
-- 感谢炉石传说社区的反馈和建议
-- 感谢所有贡献者的支持
-- 特别感谢测试用户的耐心协助
-
----
-
-<div align="center">
-
-**如果这个工具对你有帮助，请考虑给个 ⭐️ Star 支持一下！**
-
-Made with ❤️ for Hearthstone players
-
-</div>
+- [`specs/003-reliable-one-click-reconnect/research.md`](specs/003-reliable-one-click-reconnect/research.md)
+- [`specs/003-reliable-one-click-reconnect/plan.md`](specs/003-reliable-one-click-reconnect/plan.md)

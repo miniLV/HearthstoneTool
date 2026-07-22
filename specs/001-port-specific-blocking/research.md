@@ -1,5 +1,8 @@
 # Technical Research: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Branch**: `001-port-specific-blocking` | **Date**: 2025-12-26
 
 ## 1. 问题分析
@@ -152,4 +155,3 @@ sudo pfctl -f /etc/pf.conf
 - macOS pfctl 完整支持基于端口的精确阻断
 - 仅需修改阻断规则字符串即可实现核心功能
 - 可选的 UDP 阻断和配置化端口作为增强功能
-

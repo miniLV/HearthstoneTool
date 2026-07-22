@@ -1,5 +1,8 @@
 # Feature Specification: Anchor 锚点机制与 Sequoia 兼容性重构
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Feature Branch**: `002-anchor-based-refactor`  
 **Created**: 2026-01-23  
 **Status**: Draft  
@@ -119,4 +122,3 @@ sudo pfctl -E
 1. 用户已授予应用管理员权限
 2. macOS 系统 pf 服务可正常工作
 3. 用户网络环境稳定
-

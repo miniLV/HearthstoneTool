@@ -1,252 +1,111 @@
 # HearthstoneTool
 
-<div align="center">
+A macOS helper for skipping Hearthstone Battlegrounds combat animations through a controlled reconnect.
 
-![Platform](https://img.shields.io/badge/platform-macOS-blue)
-![Swift](https://img.shields.io/badge/Swift-5.0-orange)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-1.0.0-brightgreen)
+It no longer uses PF, fixed ports, or timed network blocking. The app first reads the current game-server endpoint from a `GameNetLogger.log` file created after the current Hearthstone process launched. It then checks that IP and port against two Clash-compatible controller snapshots and closes one connection only when both log evidence reads and both immutable connection identities remain stable and unique.
 
-**An intelligent network disconnection tool designed for Hearthstone players**
+> Current status: the production client reads the real ClashX Pro controller on this Mac. A synthetic current-session game log plus a Hearthstone-path TCP flow completed exact selection, one per-ID close, and EOF. Real Hearthstone animation skipping remains untested; this is not official support or an account-safety guarantee.
 
-Simple, secure, and efficient network control tool to help you quickly disconnect network at critical moments
+[中文](README.md)
 
-[🇨🇳 中文](README.md) • [🇺🇸 English](README_EN.md)
+## Safety properties
 
-[Features](#features) • [Installation](#installation) • [Usage](#usage) • [FAQ](#faq)
+- The controller must be an explicit-port loopback URL using `127.0.0.1`, `localhost`, or `::1`.
+- The optional controller secret is stored only in macOS Keychain and is never logged.
+- No administrator password, `sudo`, `pfctl`, Wi-Fi toggle, game injection, or global-network fallback.
+- No fixed port/IP, fixed interruption delay, first/latest connection fallback, or close-all request.
+- It does not parse players, cards, or combat phases. Raw IPs, controller IDs, and game/client/spectate fields are not copied into application logs.
+- Unprovable current-session logs and missing, ambiguous, changed, or malformed targets are refused without sending DELETE.
 
-</div>
+## Requirements
 
-## 🎮 Features
+- macOS 15.1 or later.
+- A Clash/Mihomo-compatible core or client that you obtained and audited independently.
+- TUN and process discovery must cover Hearthstone, with a local Clash-compatible HTTP controller enabled.
 
-- **🚀 One-Click Disconnect**: Intelligently detects Hearthstone running status and executes network disconnection
-- **⏱️ Precise Timing**: Customizable disconnection duration (default 20 seconds) with precise timing control
-- **⌨️ Hotkey Support**: Global hotkeys (default `CMD+R`) with customizable key combinations
-- **🔒 Secure Authentication**: Admin password securely stored in macOS Keychain for system security
-- **📊 Real-time Feedback**: Visual progress bar and countdown with real-time disconnection status
-- **🎯 Game Detection**: Automatically detects if Hearthstone is running to prevent misoperations
-- **⚙️ Personalized Settings**: Support for hotkey customization, password management, and personal preferences
+The app does not download, install, update, or manage a proxy core. As observed on 2026-07-22, the `MetaCubeX/mihomo` default branch does not match its historical Go-core tags. Do not run an unpinned default-branch build with elevated privileges while that provenance mismatch remains unexplained.
 
-## 💻 System Requirements
+## One-time setup
 
-- macOS 11.0 or later (optimized for macOS Sequoia 15.x and Sonoma 14.x)
-- Administrator privileges (for network control)
-- Xcode 13+ (if building from source)
+Enable the following capabilities in your trusted Clash-compatible client. Exact configuration placement depends on that client:
 
-> 💡 **Note for Sequoia Users**: This tool has been optimized for macOS Sequoia 15.x pf state management changes to ensure stable disconnection functionality.
-
-## 📦 Installation
-
-### Method 1: Download Pre-built Version
-1. Go to [Releases](../../releases) page
-2. Download the latest `HearthstoneTool.dmg`
-3. Double-click the installer and drag the app to `Applications` folder
-
-#### ⚠️ Security Warning Handling
-Since the app is not signed by Apple, you'll encounter a security warning on first launch:
-
-**Step 1: Encounter Block Warning**
-```
-"HearthstoneTool" cannot be opened because Apple could not verify 
-"HearthstoneTool" is free of malware that may harm your Mac or 
-compromise your privacy.
+```yaml
+external-controller: 127.0.0.1:9090
+secret: "use-a-long-random-local-secret"
+find-process-mode: always
+tun:
+  enable: true
 ```
 
-**Step 2: Grant Permission**
-1. Open **System Preferences**
-2. Click **Security & Privacy**
-3. In the **General** tab, find:
-   ```
-   "HearthstoneTool" was blocked to protect your Mac.
-   ```
-4. Click **Open Anyway** button
-5. Click **Open** in the confirmation dialog
+Also ensure that:
 
-**Step 3: Subsequent Launches**
-After completing the above authorization, the app will launch normally.
+1. The controller listens on loopback only.
+2. Hearthstone traffic actually passes through TUN.
+3. `DIRECT` is recommended to avoid extra game latency. Selection is connection-ID based and does not require a route name; diagnostics label the flow `direct` or `proxied`.
+4. You merge the snippet into your existing configuration instead of replacing its DNS/routing/proxy settings.
 
-### Method 2: Build from Source
-```bash
-# Clone repository
-git clone https://github.com/yourusername/HearthstoneTool.git
-cd HearthstoneTool
+In HearthstoneTool settings:
 
-# Open project in Xcode
-open HearthstoneTool.xcodeproj
+1. Enter `http://127.0.0.1:9090` and the matching secret.
+2. Select “Test Controller”.
+3. In a Battlegrounds session, select “Inspect Game-server Connection” and confirm that current-session evidence resolves to one unique connection.
+4. The main action or hotkey can close a connection only when that unique game-server candidate is stable.
 
-# Build and run in Xcode
-```
+## Conservative selector
 
-## 🚀 Usage
+There is one selector path and no “first Hearthstone connection” fallback:
 
-### Initial Setup
-1. **Launch App**: Double-click the app icon or launch from Launchpad
-2. **Set Admin Password**: Click the ⚙️ icon in the top-right corner and enter your macOS admin password
-3. **Start Hearthstone**: Ensure Hearthstone is running (status indicator will show green)
+- `GameNetLogger.log` creation and modification times must not predate the running Hearthstone process and may not be more than two seconds ahead of the local clock. Equally-new log candidates are refused.
+- Only the last `Network.GotoGameServe() - address=` IP and port are parsed. `3724` was observed in the available sessions but is not hard-coded.
+- Process path ending in `/Hearthstone.app/Contents/MacOS/Hearthstone`; exact process name `Hearthstone` is accepted only when the path is absent.
+- TCP network type.
+- Empty `host`; valid source/destination IPs and ports; a nonempty connection ID; and exact destination equality with the game log.
+- Fixed sequence: evidence E1, connection C1, evidence E2, connection C2. Both endpoint reads, IDs, and immutable connection fields must match.
+- Byte counters, start time, proxy chains, and routing rules are deliberately excluded from identity equality.
 
-### Basic Operations
-1. **Set Duration**: Enter disconnection duration (seconds) in the left input field
-2. **Execute Disconnect**: Click the red "Disconnect Hearthstone" button
-3. **Monitor Progress**: Watch real-time countdown and progress bar
-4. **Auto Recovery**: Network will automatically restore after the specified time
+Three historical real Battlegrounds games on this Mac logged an explicit game-server endpoint before connecting, each using port `3724`. The app consumes the logged value instead of relying on that port. If a future Hearthstone version stops producing this evidence, the app refuses safely; never loosen it to “close the first Hearthstone connection.”
 
-### Hotkey Operations
-- **Default Hotkey**: `CMD+R` for one-click disconnect
-- **Custom Hotkeys**: Modify to other key combinations in settings
-- **Supported Modifiers**: CMD, CTRL, OPT, SHIFT
-- **Example Combinations**: `CMD+SHIFT+D`, `CTRL+ALT+Q`, etc.
-
-### Settings Panel Functions
-In the settings panel you can:
-- 🔐 **Password Management**: Set, view, clear admin password
-- ⌨️ **Hotkey Configuration**: Customize global hotkey combinations
-- 🚪 **Exit App**: Safely close the application
-
-## 🎯 Use Cases
-
-HearthstoneTool is mainly used for the following game scenarios:
-- **Arena Selections**: Quick reset when unsatisfied with choices
-- **Battle Strategy Adjustment**: Rethink strategy at critical moments
-- **Network Issue Simulation**: Test game's reconnection mechanism
-- **Emergency Handling**: Quickly escape unfavorable situations
-
-## ⚠️ Important Notes
-
-- 🔴 **For Hearthstone enthusiasts only** for learning and testing purposes, please comply with game terms of service
-- 🎮 **Designed specifically for Hearthstone**, do not use for other games or illegal purposes
-- ⚖️ **Use at your own risk**, developers are not responsible for any consequences arising from using this tool
-- 🔒 Need to grant **Accessibility permissions** to support global hotkeys
-- 🛡️ Admin password is only used for network control, securely stored in local Keychain
-- 📱 App detects Hearthstone running status to ensure safe operation
-- ⏰ Disconnection operation cannot be cancelled mid-way, please set duration carefully
-
-## 🔧 Technical Implementation
-
-- **Development Language**: Swift 5.0 + SwiftUI
-- **Network Control**: Based on macOS native **Packet Filter (pf)** firewall with **Anchor mechanism**
-  - Precisely blocks game ports (TCP/UDP 1119, 3724) without affecting other network applications
-  - Non-invasive design: Does not modify system firewall rules, only operates on isolated Anchor
-  - Optimized compatibility for macOS Sequoia 15.x / Sonoma 14.x
-- **Process Detection**: Detects game processes via `pgrep` command
-- **Global Hotkeys**: System-level key monitoring based on Carbon EventHotKey framework
-- **Secure Storage**: Uses macOS Keychain services to encrypt and save admin password
-- **System Notifications**: Provides feedback via System Notification Center on disconnect/reconnect
-- **Interface Design**: Modern SwiftUI interface with menu bar floating window support
-
-### Core Technical Principle
-
-This tool uses the **pf Anchor mechanism**, an advanced feature provided by the macOS native firewall system:
+## Build and test
 
 ```bash
-# Disconnect: Inject blocking rules into isolated Anchor
-echo "block drop out quick proto tcp from any to any port {1119, 3724}" | \
-    pfctl -a "org.hearthstonetool.disconnect" -f -
-
-# Reconnect: Flush Anchor rules (system rules unaffected)
-pfctl -a "org.hearthstonetool.disconnect" -F all
+xcodebuild \
+  -project HearthstoneTool/HearthstoneTool.xcodeproj \
+  -scheme HearthstoneTool \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/HearthstoneTool-derived \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-**Advantages**:
-- ✅ Only blocks game ports - Battle.net client, browsers, Discord remain functional
-- ✅ Does not modify system `/etc/pf.conf` - completely non-invasive
-- ✅ Automatically cleans up on app exit - no residual rules
+On 2026-07-22, two controlled mechanism checks used the production Swift client against the real ClashX Pro `7f529a` connection table. The second paired a synthetic post-launch `GameNetLogger.log` with a Hearthstone-path TCP flow: the production resolver obtained equal evidence twice, exact selection found one connection twice, exactly one DELETE removed its ID, and the process observed EOF. Diagnostics exposed only the address family and port. All temporary processes, logs, sources, and binaries were removed. This proves the log-backed per-connection close mechanism, not real-game animation skipping.
 
-## 🛠️ Development & Contribution
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork this repository
-2. Create feature branch: `git checkout -b feature/AmazingFeature`
-3. Commit changes: `git commit -m 'Add some AmazingFeature'`
-4. Push to branch: `git push origin feature/AmazingFeature`
-5. Create Pull Request
-
-## 📋 TODO
-
-- [x] ~~Port-specific blocking (blocks only game ports, not affecting other apps)~~
-- [x] ~~Anchor mechanism (non-invasive firewall rule management)~~
-- [x] ~~macOS Sequoia/Sonoma compatibility optimization~~
-- [x] ~~System notification support~~
-- [x] ~~TCP/UDP optional blocking mode~~
-- [ ] Add application icon
-- [ ] Support Ethernet connection control
-- [ ] Add support for more games
-- [ ] Optimize global hotkey functionality
-- [ ] Add usage statistics
-- [ ] Support multi-language interface
-
-## ❓ FAQ
-
-<details>
-<summary><strong>Q: App shows "cannot verify developer" - what to do?</strong></summary>
-<br>
-A: This is normal macOS security mechanism. Please follow the "Security Warning Handling" steps in installation guide: Go to System Preferences → Security & Privacy → Click "Open Anyway".
-</details>
-
-<details>
-<summary><strong>Q: Is it safe for the app to request admin password?</strong></summary>
-<br>
-A: Completely safe. The password is only used for network control commands, encrypted and stored using macOS Keychain, and the app doesn't upload or leak any information.
-</details>
-
-<details>
-<summary><strong>Q: Why don't hotkeys work?</strong></summary>
-<br>
-A: Please check: 1) Whether Accessibility permissions are granted; 2) Whether hotkeys conflict with system shortcuts; 3) Whether Hearthstone is running.
-</details>
-
-<details>
-<summary><strong>Q: What to do if network cannot recover after disconnection?</strong></summary>
-<br>
-A: Normally, network will automatically recover after the set time. If recovery fails abnormally, you can manually clear rules by running this command in Terminal:
+Unit tests use injected HTTP responses and never contact a live controller or mutate the game/network:
 
 ```bash
-sudo pfctl -a "org.hearthstonetool.disconnect" -F all
+xcodebuild \
+  -project HearthstoneTool/HearthstoneTool.xcodeproj \
+  -scheme HearthstoneTool \
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/HearthstoneTool-derived \
+  CODE_SIGNING_ALLOWED=NO \
+  -only-testing:HearthstoneToolTests test
 ```
-</details>
 
-<details>
-<summary><strong>Q: Will other apps be affected during disconnection?</strong></summary>
-<br>
-A: No. This tool uses port-specific blocking technology, only blocking ports 1119/3724 used by Hearthstone. Network connections for Battle.net client, browsers, Discord, etc. are completely unaffected.
-</details>
+## Known boundaries
 
-<details>
-<summary><strong>Q: Does it work on macOS Sequoia?</strong></summary>
-<br>
-A: Yes. This tool has been optimized for pf state management changes in macOS Sequoia 15.x and Sonoma 14.x.
-</details>
+- The app does not own the TUN lifecycle or configuration.
+- The app reads only the current game-server endpoint and does not infer Hearthstone's match phase; the user must confirm timing before triggering it.
+- Missing, disabled, unreadable, or unprovable current-session `GameNetLogger.log` evidence produces a safe no-op.
+- An accepted DELETE plus an absent ID cannot exclude a naturally expired target; real Hearthstone behavior must confirm the intended reconnect branch.
+- Unix-domain-socket controllers are not supported in the first version.
+- Hearthstone updates can change the connection fingerprint; safe refusal is expected when that happens.
+- Root-owned PF residue from older tools is not loaded, modified, or deleted by this app.
 
-<details>
-<summary><strong>Q: Which versions of Hearthstone are supported?</strong></summary>
-<br>
-A: Supports official versions, beta versions, and all mainstream Hearthstone clients.
-</details>
+## Terms and account risk
 
-## ⚖️ Disclaimer
+Blizzard may interpret intentional reconnecting for additional action time as an unauthorized method that influences or facilitates gameplay. Do not describe this tool as ban-safe or officially permitted. Avoid ranked, tournament, and public testing involving uninformed players.
 
-- **📋 Intended Use**: This tool is specifically designed for Hearthstone enthusiasts to provide network control functionality, for learning, testing, and personal use only
-- **🚫 Prohibited Uses**: It is strictly prohibited to use this tool for other games, commercial purposes, or any illegal activities
-- **⚠️ Risk Warning**: Using this tool may affect gaming experience, please ensure compliance with Blizzard Entertainment's Terms of Service
-- **🛡️ Limitation of Liability**: Developers are not responsible for account bans, data loss, or any other damages caused by using this tool
-- **📞 Dispute Resolution**: For disputes or complaints, please contact via GitHub Issues, developers will actively cooperate in handling
+Research and the validation plan:
 
-## 📄 License
-
-This project is open source under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- Thanks to the Hearthstone community for feedback and suggestions
-- Thanks to all contributors for their support
-- Special thanks to beta testers for their patience
-
----
-
-<div align="center">
-
-**If this tool helps you, please consider giving it a ⭐️ Star!**
-
-Made with ❤️ for Hearthstone players
-
-</div>
+- [`specs/003-reliable-one-click-reconnect/research.md`](specs/003-reliable-one-click-reconnect/research.md)
+- [`specs/003-reliable-one-click-reconnect/plan.md`](specs/003-reliable-one-click-reconnect/plan.md)

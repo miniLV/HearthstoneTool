@@ -1,5 +1,8 @@
 # Quick Start: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Branch**: `001-port-specific-blocking` | **Date**: 2025-12-26
 
 ## 快速验证步骤
@@ -129,4 +132,3 @@ sudo pfctl -f /etc/pf.conf
 - [ ] Discord/Spotify 在阻断期间正常工作
 - [ ] 阻断结束后炉石传说自动重连
 - [ ] 进度条和倒计时正常显示
-

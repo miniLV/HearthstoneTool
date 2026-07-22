@@ -14,7 +14,7 @@ struct HearthstoneToolApp: App {
     
     var body: some Scene {
         Settings {
-            EmptyView() // 这个不会显示，我们用自定义面板
+            ControllerSettingsView(networkManager: .shared)
         }
     }
 }

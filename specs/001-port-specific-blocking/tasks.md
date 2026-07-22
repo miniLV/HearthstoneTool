@@ -1,5 +1,8 @@
 # 任务列表: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **输入**: 设计文档来自 `/specs/001-port-specific-blocking/`  
 **前置条件**: plan.md (必需), spec.md (必需), research.md, data-model.md, contracts/
 
@@ -125,4 +128,3 @@
 - [P] 标记的任务可并行执行
 - 每个阶段完成后应进行检查点验证
 - 建议每完成一个任务就提交一次 commit
-

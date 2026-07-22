@@ -1,5 +1,8 @@
 # Implementation Plan: Anchor 锚点机制与 Sequoia 兼容性重构
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Branch**: `002-anchor-based-refactor` | **Date**: 2026-01-23 | **Spec**: [spec.md](./spec.md)
 
 ## Summary
@@ -168,4 +171,3 @@ struct NetworkConfig {
 | Phase 5 | 15 分钟 | Swift 代码同步 |
 | Phase 6 | 10 分钟 | 文档更新 |
 | **总计** | **~75 分钟** | |
-

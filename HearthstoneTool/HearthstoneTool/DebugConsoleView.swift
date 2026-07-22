@@ -9,7 +9,7 @@ class DebugLogger: ObservableObject {
     
     func log(_ message: String) {
         DispatchQueue.main.async {
-            let timestamp = DateFormatter().string(from: Date())
+            let timestamp = Date().formatted(date: .omitted, time: .standard)
             self.logs.append("[\(timestamp)] \(message)")
             // 只保留最近100条日志
             if self.logs.count > 100 {
@@ -98,7 +98,7 @@ struct DebugConsoleView: View {
             .frame(minHeight: 100, maxHeight: 300)
             .background(Color.black.opacity(0.02))
             .border(Color.gray.opacity(0.3), width: 1)
-            .onChange(of: logger.logs.count) { _ in
+            .onChange(of: logger.logs.count) { _, _ in
                 if !logger.logs.isEmpty {
                     withAnimation(.easeOut(duration: 0.3)) {
                         proxy.scrollTo(logger.logs.count - 1, anchor: .bottom)

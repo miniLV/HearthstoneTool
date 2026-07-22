@@ -1,5 +1,8 @@
 # Feature Specification: 基于端口的精确网络阻断策略
 
+> [!CAUTION]
+> **历史废弃文档。** PF、固定端口和管理员密码方案已于 2026-07-22 从应用移除。不得执行本文命令；当前实现与安全边界以 `specs/003-reliable-one-click-reconnect/` 为准。
+
 **Feature Branch**: `001-port-specific-blocking`  
 **Created**: 2025-12-26  
 **Status**: Draft  
