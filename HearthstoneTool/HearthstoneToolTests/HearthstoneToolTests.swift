@@ -14,4 +14,9 @@ struct HearthstoneToolTests {
         // Write your test here and use APIs like `#expect(...)` to check expected conditions.
     }
 
+    @Test func panelFloatingPreferenceUsesStandardWindowLevels() {
+        #expect(HearthstonePanel.level(isFloating: true) == .floating)
+        #expect(HearthstonePanel.level(isFloating: false) == .normal)
+    }
+
 }

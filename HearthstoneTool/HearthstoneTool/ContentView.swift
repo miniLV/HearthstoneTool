@@ -2,7 +2,12 @@ import SwiftUI
 import AppKit
 
 struct ContentView: View {
+    private let showSettings: () -> Void
     @StateObject private var networkManager = NetworkManager.shared
+
+    init(showSettings: @escaping () -> Void = {}) {
+        self.showSettings = showSettings
+    }
 
     var body: some View {
         VStack(spacing: 10) {
@@ -18,8 +23,8 @@ struct ContentView: View {
                     .frame(width: 8, height: 8)
                     .help(networkManager.hearthstoneRunning ? "炉石传说正在运行" : "未检测到炉石传说")
 
-                SettingsLink {
-                    Text("⚙️")
+                Button("⚙️") {
+                    showSettings()
                 }
                 .buttonStyle(.borderless)
                 .foregroundColor(networkManager.controllerReady ? .green : .orange)
@@ -70,6 +75,7 @@ struct ControllerSettingsView: View {
     @State private var secret = ""
     @State private var showSecret = false
     @State private var shortcut = ""
+    @AppStorage(PanelPreference.floatingDefaultsKey) private var isFloatingPanel = true
 
     var body: some View {
         ScrollView {
@@ -91,6 +97,7 @@ struct ControllerSettingsView: View {
                 }
 
                 controllerSection
+                panelSection
                 shortcutSection
                 DebugConsoleView()
                 riskSection
@@ -196,6 +203,19 @@ struct ControllerSettingsView: View {
             Text("当前：\(networkManager.shortcutKey)；\(networkManager.hotKeyReady ? "已注册" : "未注册/有冲突")。支持 CMD、CTRL、OPT、SHIFT、F1–F12 与方向键。")
                 .font(.caption)
                 .foregroundColor(networkManager.hotKeyReady ? .secondary : .red)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var panelSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Toggle("保持主面板悬浮在最前", isOn: $isFloatingPanel)
+                .onChange(of: isFloatingPanel) { _, _ in
+                    NotificationCenter.default.post(name: PanelPreference.changedNotification, object: nil)
+                }
+            Text("默认开启。关闭后主面板会成为普通窗口，便于截图。")
+                .font(.caption)
+                .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
