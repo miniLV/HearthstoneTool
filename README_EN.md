@@ -30,7 +30,7 @@ The app does not download, install, update, or manage a proxy core. As observed 
 Enable the following capabilities in your trusted Clash-compatible client. Exact configuration placement depends on that client:
 
 ```yaml
-external-controller: 127.0.0.1:9090
+external-controller: 127.0.0.1:9090 # example only; keep your client's real port
 secret: "use-a-long-random-local-secret"
 find-process-mode: always
 tun:
@@ -46,10 +46,16 @@ Also ensure that:
 
 In HearthstoneTool settings:
 
-1. Enter `http://127.0.0.1:9090` and the matching secret.
+1. Enter the actual `external-controller` address from your client configuration and its matching secret (for example, use `127.0.0.1:53378` when that is the configured listener; `http://` is optional).
 2. Select “Test Controller”.
 3. In a Battlegrounds session, select “Inspect Game-server Connection” and confirm that current-session evidence resolves to one unique connection.
 4. The main action or hotkey can close a connection only when that unique game-server candidate is stable.
+
+## Panel and settings
+
+- The gear in the main panel opens a movable native macOS settings window.
+- “Keep main panel floating” is enabled by default. Turning it off makes the main panel a normal window, which is more convenient for screenshots and screen recording. The preference is saved locally.
+- Controller address, secret, connection diagnostics, and the global hotkey live on one settings page. Controller failures are reported inline.
 
 ## Conservative selector
 

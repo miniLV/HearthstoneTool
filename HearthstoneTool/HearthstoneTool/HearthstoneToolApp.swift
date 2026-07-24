@@ -29,12 +29,12 @@ class HearthstonePanel: NSPanel {
     private var preferenceObserver: NSObjectProtocol?
     
     init(showSettings: @escaping () -> Void = {}) {
-        super.init(contentRect: NSMakeRect(0, 0, 400, 150),
+        super.init(contentRect: NSMakeRect(0, 0, 440, 196),
                    styleMask: [.borderless, .nonactivatingPanel],
                   backing: .buffered,
                   defer: false)
         
-        self.backgroundColor = NSColor.controlBackgroundColor.withAlphaComponent(0.95)
+        self.backgroundColor = .clear
         self.isOpaque = false
         self.hasShadow = true
         
