@@ -19,7 +19,7 @@ struct HearthstoneToolApp: App {
     
     var body: some Scene {
         Settings {
-            ControllerSettingsView(networkManager: .shared)
+            NativeReconnectSettingsView(reconnectManager: .shared)
         }
     }
 }
@@ -132,15 +132,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let settingsWindow = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 660),
+            contentRect: NSRect(x: 0, y: 0, width: 560, height: 600),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
-        settingsWindow.title = "本地控制器设置"
-        settingsWindow.level = .floating
+        settingsWindow.title = "炉石一键重连 — 设置与诊断"
         settingsWindow.contentView = NSHostingView(
-            rootView: ControllerSettingsView(networkManager: .shared)
+            rootView: NativeReconnectSettingsView(reconnectManager: .shared)
         )
         settingsWindow.center()
 

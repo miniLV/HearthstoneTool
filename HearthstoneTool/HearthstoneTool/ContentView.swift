@@ -3,7 +3,7 @@ import AppKit
 
 struct ContentView: View {
     private let showSettings: () -> Void
-    @StateObject private var networkManager = NetworkManager.shared
+    @StateObject private var reconnectManager = NativeReconnectManager.shared
 
     init(showSettings: @escaping () -> Void = {}) {
         self.showSettings = showSettings
@@ -25,7 +25,7 @@ struct ContentView: View {
         .padding(2)
         .task {
             while !Task.isCancelled {
-                networkManager.checkHearthstoneStatus()
+                reconnectManager.refresh()
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
@@ -33,14 +33,14 @@ struct ContentView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Image(systemName: "bolt.shield.fill")
+            Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
                 .font(.title3)
-                .foregroundStyle(.orange)
+                .foregroundStyle(.yellow)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("炉石战斗跳过工具")
+                Text("炉石一键重连")
                     .font(.headline)
-                Text("只关闭经过验证的单条游戏服连接")
+                Text("只操作经过验证的单条游戏服连接")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -56,18 +56,18 @@ struct ContentView: View {
             }
             .buttonStyle(.plain)
             .foregroundStyle(.primary)
-            .help("打开控制器、快捷键与面板设置")
+            .help("打开设置与诊断")
             .accessibilityLabel("打开设置")
         }
     }
 
     private var primaryAction: some View {
         Button {
-            networkManager.skipCombat()
+            reconnectManager.requestReconnect()
         } label: {
             HStack(spacing: 12) {
                 Group {
-                    if networkManager.isBusy {
+                    if reconnectManager.state == .validating {
                         ProgressView()
                             .controlSize(.small)
                     } else {
@@ -77,9 +77,9 @@ struct ContentView: View {
                 .frame(width: 18)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(networkManager.primaryActionTitle)
+                    Text("请求重连")
                         .font(.headline)
-                    Text(networkManager.isBusy ? "正在核对本次游戏服连接" : "仅在你确认战斗时手动触发")
+                    Text("仅在你确认战斗时手动触发；效果取决于游戏与网络状态")
                         .font(.caption)
                         .opacity(0.85)
                 }
@@ -92,8 +92,8 @@ struct ContentView: View {
             .background(actionBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
-        .disabled(networkManager.isBusy)
-        .opacity(networkManager.isBusy ? 0.72 : 1)
+        .disabled(reconnectManager.state == .validating)
+        .opacity(reconnectManager.state == .validating ? 0.72 : 1)
     }
 
     private var readinessBadge: some View {
@@ -120,30 +120,25 @@ struct ContentView: View {
     }
 
     private var readiness: (text: String, symbol: String, tint: Color) {
-        if !networkManager.hearthstoneRunning {
-            return ("等待炉石", "circle.dotted", .secondary)
-        }
-        if networkManager.controllerReady {
-            return ("已就绪", "checkmark.circle.fill", .green)
-        }
-        return ("待验证", "exclamationmark.circle.fill", .orange)
+        let state = reconnectManager.state
+        return (state.title, state.symbol, state.tint)
     }
 
     private var statusMessage: String {
-        networkManager.lastActionStatus.isEmpty ? "先打开设置，测试本机 Controller 后再使用主按钮。" : networkManager.lastActionStatus
+        reconnectManager.lastStatus
     }
 
     private var statusTint: Color {
-        networkManager.actionState == .failed ? .red : (networkManager.controllerReady ? .green : .orange)
+        reconnectManager.state.tint
     }
 
     private var statusSymbol: String {
-        networkManager.actionState == .failed ? "exclamationmark.triangle.fill" : (networkManager.controllerReady ? "checkmark.circle.fill" : "info.circle.fill")
+        reconnectManager.state.symbol
     }
 
     private var actionBackground: LinearGradient {
         LinearGradient(
-            colors: networkManager.isBusy ? [.gray, .gray.opacity(0.8)] : [.red, .orange],
+            colors: reconnectManager.state == .validating ? [.gray, .gray.opacity(0.8)] : [.orange, .yellow],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )

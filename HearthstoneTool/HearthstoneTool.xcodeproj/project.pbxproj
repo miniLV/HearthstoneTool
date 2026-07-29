@@ -27,6 +27,7 @@
 		AA11F43C2E59C4A7005C70B2 /* HearthstoneTool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HearthstoneTool.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA11F44D2E59C4A8005C70B2 /* HearthstoneToolTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HearthstoneToolTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HearthstoneToolUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA11F4702E59C4A9005C70B2 /* HearthstoneNativeFlowExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HearthstoneNativeFlowExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -43,6 +44,11 @@
 		AA11F45A2E59C4A9005C70B2 /* HearthstoneToolUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = HearthstoneToolUITests;
+			sourceTree = "<group>";
+		};
+		AA11F4712E59C4A9005C70B2 /* HearthstoneNativeFlowExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = HearthstoneNativeFlowExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -69,6 +75,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA11F4732E59C4A9005C70B2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -78,6 +91,7 @@
 				AA11F43E2E59C4A7005C70B2 /* HearthstoneTool */,
 				AA11F4502E59C4A8005C70B2 /* HearthstoneToolTests */,
 				AA11F45A2E59C4A9005C70B2 /* HearthstoneToolUITests */,
+				AA11F4712E59C4A9005C70B2 /* HearthstoneNativeFlowExtension */,
 				AA11F43D2E59C4A7005C70B2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -88,6 +102,7 @@
 				AA11F43C2E59C4A7005C70B2 /* HearthstoneTool.app */,
 				AA11F44D2E59C4A8005C70B2 /* HearthstoneToolTests.xctest */,
 				AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */,
+				AA11F4702E59C4A9005C70B2 /* HearthstoneNativeFlowExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -163,6 +178,28 @@
 			productReference = AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		AA11F4752E59C4A9005C70B2 /* HearthstoneNativeFlowExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA11F4762E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneNativeFlowExtension" */;
+			buildPhases = (
+				AA11F4722E59C4A9005C70B2 /* Sources */,
+				AA11F4732E59C4A9005C70B2 /* Frameworks */,
+				AA11F4742E59C4A9005C70B2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AA11F4712E59C4A9005C70B2 /* HearthstoneNativeFlowExtension */,
+			);
+			name = HearthstoneNativeFlowExtension;
+			packageProductDependencies = (
+			);
+			productName = HearthstoneNativeFlowExtension;
+			productReference = AA11F4702E59C4A9005C70B2 /* HearthstoneNativeFlowExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,6 +221,9 @@
 						CreatedOnToolsVersion = 16.2;
 						TestTargetID = AA11F43B2E59C4A7005C70B2;
 					};
+					AA11F4752E59C4A9005C70B2 = {
+						CreatedOnToolsVersion = 16.2;
+					};
 				};
 			};
 			buildConfigurationList = AA11F4372E59C4A7005C70B2 /* Build configuration list for PBXProject "HearthstoneTool" */;
@@ -203,6 +243,7 @@
 				AA11F43B2E59C4A7005C70B2 /* HearthstoneTool */,
 				AA11F44C2E59C4A8005C70B2 /* HearthstoneToolTests */,
 				AA11F4562E59C4A9005C70B2 /* HearthstoneToolUITests */,
+				AA11F4752E59C4A9005C70B2 /* HearthstoneNativeFlowExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -229,6 +270,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA11F4742E59C4A9005C70B2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -247,6 +295,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		AA11F4532E59C4A9005C70B2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA11F4722E59C4A9005C70B2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -506,6 +561,38 @@
 			};
 			name = Release;
 		};
+		AA11F4772E59C4A9005C70B2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HearthstoneNativeFlowExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KKQQQNKMM6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HearthstoneNativeFlowExtensionInfo.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneTool.NativeFlowExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA11F4782E59C4A9005C70B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = HearthstoneNativeFlowExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = KKQQQNKMM6;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = HearthstoneNativeFlowExtensionInfo.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneTool.NativeFlowExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -541,6 +628,15 @@
 			buildConfigurations = (
 				AA11F4682E59C4A9005C70B2 /* Debug */,
 				AA11F4692E59C4A9005C70B2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA11F4762E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneNativeFlowExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA11F4772E59C4A9005C70B2 /* Debug */,
+				AA11F4782E59C4A9005C70B2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
