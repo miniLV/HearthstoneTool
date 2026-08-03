@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HS Quick Reconnect README Hero</title>
+  <style>
+    :root { --paper:#f8f5ec; --ink:#1f2328; --muted:#716b61; --grid:rgba(31,35,40,.055); --orange:#d76838; --orange-soft:#ffe0c6; --yellow:#e8c547; --yellow-soft:#fff1a8; --blue:#3867d6; --blue-soft:#dbe7ff; --teal:#20898d; --teal-soft:#d2f0ef; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--paper); background-size:34px 34px; color:var(--ink); font-family:"Chalkboard SE","Marker Felt","Avenir Next",sans-serif; }
+    .page { width:1500px; height:900px; overflow:hidden; padding:52px 68px; position:relative; }
+    .kicker { color:var(--orange); font:900 17px "Avenir Next",sans-serif; letter-spacing:.12em; }
+    h1 { margin:10px 0 0; font-size:74px; line-height:1; letter-spacing:-2px; }
+    .subtitle { margin:18px 0 0; color:var(--muted); font:700 24px/1.45 "Avenir Next",sans-serif; }
+    .stamp { position:absolute; top:65px; right:74px; width:340px; padding:18px 22px; border:3px solid var(--ink); border-radius:22px 17px 24px 18px; background:rgba(255,252,243,.88); box-shadow:7px 8px 0 rgba(31,35,40,.1); transform:rotate(2deg); text-align:center; }
+    .stamp b { display:block; font-size:24px; } .stamp span { display:block; margin-top:7px; color:var(--muted); font:700 15px/1.35 "Avenir Next",sans-serif; }
+    .flow { position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:58px; margin-top:112px; padding:0 18px; }
+    .card { min-height:255px; padding:30px 28px; position:relative; z-index:2; border:4px solid var(--stroke); border-radius:27px 20px 30px 22px; background:var(--fill); box-shadow:11px 12px 0 rgba(31,35,40,.11); transform:rotate(var(--tilt)); }
+    .card .step { color:var(--stroke); font:900 16px "Avenir Next",sans-serif; letter-spacing:.08em; } .card h2 { margin:17px 0 0; font-size:31px; line-height:1.1; } .card p { margin:17px 0 0; color:#44413b; font:700 18px/1.45 "Avenir Next",sans-serif; }
+    .orange { --stroke:var(--orange); --fill:var(--orange-soft); --tilt:-1.2deg; } .blue { --stroke:var(--blue); --fill:var(--blue-soft); --tilt:.9deg; } .teal { --stroke:var(--teal); --fill:var(--teal-soft); --tilt:-.6deg; } .yellow { --stroke:#b48f13; --fill:var(--yellow-soft); --tilt:1deg; }
+    .arrow { position:absolute; top:124px; width:32px; height:24px; border-top:3px solid var(--ink); z-index:1; } .arrow::after { content:""; position:absolute; right:-2px; top:-7px; width:14px; height:14px; border-top:3px solid var(--ink); border-right:3px solid var(--ink); transform:rotate(45deg); } .a1 { left:323px; } .a2 { left:678px; } .a3 { left:1033px; }
+    .footer { position:absolute; left:86px; right:86px; bottom:68px; display:flex; justify-content:space-between; align-items:center; padding-top:24px; border-top:3px dashed rgba(31,35,40,.32); } .footer b { font-size:26px; } .footer span { color:var(--muted); font:700 18px "Avenir Next",sans-serif; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="kicker">MACOS · BATTLEGROUNDS · MANUAL RECONNECT</div>
+    <h1>HS Quick Reconnect</h1>
+    <p class="subtitle">Skip the combat animation you choose. Reclaim the next turn.</p>
+    <aside class="stamp"><b>Not a whole-Mac disconnect</b><span>No Wi-Fi toggle · no game restart · no auto trigger</span></aside>
+    <section class="flow" aria-label="HS Quick Reconnect flow">
+      <article class="card orange"><div class="step">01 · YOU DECIDE</div><h2>Confirm the timing</h2><p>You explicitly press the button or your configured hotkey.</p></article>
+      <article class="card blue"><div class="step">02 · VERIFY</div><h2>Target one game flow</h2><p>Game logs and two local Controller snapshots must agree.</p></article>
+      <article class="card teal"><div class="step">03 · RECONNECT</div><h2>Hearthstone reconnects</h2><p>The app closes one verified game-server connection only.</p></article>
+      <article class="card yellow"><div class="step">04 · PLAY</div><h2>Return to the tavern</h2><p>Less animation time. More time to think and play.</p></article>
+      <i class="arrow a1" aria-hidden="true"></i><i class="arrow a2" aria-hidden="true"></i><i class="arrow a3" aria-hidden="true"></i>
+    </section>
+    <footer class="footer"><b>A manual reconnect helper for macOS Battlegrounds players</b><span>Requires a local Clash-compatible Controller</span></footer>
+  </main>
+</body>
+</html>
