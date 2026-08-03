@@ -4,7 +4,7 @@ A macOS helper for skipping Hearthstone Battlegrounds combat animations through 
 
 It no longer uses PF, fixed ports, or timed network blocking. The app first reads the current game-server endpoint from a `GameNetLogger.log` file created after the current Hearthstone process launched. It then checks that IP and port against two Clash-compatible controller snapshots and closes one connection only when both log evidence reads and both immutable connection identities remain stable and unique.
 
-> Current status: the production client reads the real ClashX Pro controller on this Mac. A synthetic current-session game log plus a Hearthstone-path TCP flow completed exact selection, one per-ID close, and EOF. Real Hearthstone animation skipping remains untested; this is not official support or an account-safety guarantee.
+> Locally verified: with Hearthstone traffic handled by a ClashX Controller, the app can close one verified game-server flow and Hearthstone reconnects. A local test skipped the target combat animation. This is not official support, a guaranteed outcome, or an account-safety guarantee.
 
 [中文](README.md)
 
@@ -25,12 +25,12 @@ It no longer uses PF, fixed ports, or timed network blocking. The app first read
 
 The app does not download, install, update, or manage a proxy core. As observed on 2026-07-22, the `MetaCubeX/mihomo` default branch does not match its historical Go-core tags. Do not run an unpinned default-branch build with elevated privileges while that provenance mismatch remains unexplained.
 
-## One-time setup
+## One-time setup: ClashX Controller
 
-Enable the following capabilities in your trusted Clash-compatible client. Exact configuration placement depends on that client:
+Enable the following capabilities in your trusted ClashX / ClashX Pro configuration. `~/.config/clash/config.yaml` is a common location; use the location your client actually manages:
 
 ```yaml
-external-controller: 127.0.0.1:9090 # example only; keep your client's real port
+external-controller: 127.0.0.1:53378 # example only; use your real listener port
 secret: "use-a-long-random-local-secret"
 find-process-mode: always
 tun:
@@ -44,12 +44,16 @@ Also ensure that:
 3. `DIRECT` is recommended to avoid extra game latency. Selection is connection-ID based and does not require a route name; diagnostics label the flow `direct` or `proxied`.
 4. You merge the snippet into your existing configuration instead of replacing its DNS/routing/proxy settings.
 
-In HearthstoneTool settings:
+Restart ClashX after saving. Keep the controller on loopback only; do not bind it to `0.0.0.0`, a LAN address, or a public address.
 
-1. Enter the actual `external-controller` address from your client configuration and its matching secret (for example, use `127.0.0.1:53378` when that is the configured listener; `http://` is optional).
-2. Select “Test Controller”.
-3. In a Battlegrounds session, select “Inspect Game-server Connection” and confirm that current-session evidence resolves to one unique connection.
-4. The main action or hotkey can close a connection only when that unique game-server candidate is stable.
+## Using HearthstoneTool
+
+1. Open the gear menu and enter the configured `external-controller` address and matching secret. `http://` is optional.
+2. Save, then select “Test Controller”. `Unauthorized` normally means the secret differs; `Connection refused` normally means the port is wrong or ClashX has not restarted.
+3. In a Battlegrounds game, confirm the timing yourself and use “Inspect Game-server Connection” to verify one candidate.
+4. Use “Skip Combat Animation” or the configured global hotkey. The app validates two log reads and two controller snapshots, then closes that one flow once.
+
+This requests a reconnect for the selected game-server flow only; it does not take the Mac offline, toggle Wi-Fi, or restart ClashX. It may shorten or skip the target animation, and refuses safely if it cannot verify the timing or target.
 
 ## Panel and settings
 
@@ -83,7 +87,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-On 2026-07-22, two controlled mechanism checks used the production Swift client against the real ClashX Pro `7f529a` connection table. The second paired a synthetic post-launch `GameNetLogger.log` with a Hearthstone-path TCP flow: the production resolver obtained equal evidence twice, exact selection found one connection twice, exactly one DELETE removed its ID, and the process observed EOF. Diagnostics exposed only the address family and port. All temporary processes, logs, sources, and binaries were removed. This proves the log-backed per-connection close mechanism, not real-game animation skipping.
+On 2026-07-22, two controlled mechanism checks used the production Swift client against the real ClashX Pro `7f529a` connection table. The second paired a synthetic post-launch `GameNetLogger.log` with a Hearthstone-path TCP flow: the production resolver obtained equal evidence twice, exact selection found one connection twice, exactly one DELETE removed its ID, and the process observed EOF. A later local Hearthstone test confirmed that this path triggers a reconnect and skips the target combat animation. Diagnostics expose only the address family and port.
 
 Unit tests use injected HTTP responses and never contact a live controller or mutate the game/network:
 
