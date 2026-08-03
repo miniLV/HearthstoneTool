@@ -1,13 +1,13 @@
 //
-//  HearthstoneToolUITestsLaunchTests.swift
-//  HearthstoneToolUITests
+//  HSQuickReconnectUITestsLaunchTests.swift
+//  HSQuickReconnectUITests
 //
 //  Created by tyrion.liang on 2025/8/23.
 //
 
 import XCTest
 
-final class HearthstoneToolUITestsLaunchTests: XCTestCase {
+final class HSQuickReconnectUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

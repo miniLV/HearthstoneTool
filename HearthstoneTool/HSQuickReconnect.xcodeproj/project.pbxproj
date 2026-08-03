@@ -12,37 +12,37 @@
 			containerPortal = AA11F4342E59C4A7005C70B2 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AA11F43B2E59C4A7005C70B2;
-			remoteInfo = HearthstoneTool;
+			remoteInfo = HSQuickReconnect;
 		};
 		AA11F4582E59C4A9005C70B2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AA11F4342E59C4A7005C70B2 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = AA11F43B2E59C4A7005C70B2;
-			remoteInfo = HearthstoneTool;
+			remoteInfo = HSQuickReconnect;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		AA11F43C2E59C4A7005C70B2 /* HearthstoneTool.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HearthstoneTool.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA11F44D2E59C4A8005C70B2 /* HearthstoneToolTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HearthstoneToolTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HearthstoneToolUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA11F43C2E59C4A7005C70B2 /* HSQuickReconnect.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HSQuickReconnect.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA11F44D2E59C4A8005C70B2 /* HSQuickReconnectTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HSQuickReconnectTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA11F4572E59C4A9005C70B2 /* HSQuickReconnectUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HSQuickReconnectUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA11F43E2E59C4A7005C70B2 /* HearthstoneTool */ = {
+		AA11F43E2E59C4A7005C70B2 /* HSQuickReconnect */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = HearthstoneTool;
+			path = HSQuickReconnect;
 			sourceTree = "<group>";
 		};
-		AA11F4502E59C4A8005C70B2 /* HearthstoneToolTests */ = {
+		AA11F4502E59C4A8005C70B2 /* HSQuickReconnectTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = HearthstoneToolTests;
+			path = HSQuickReconnectTests;
 			sourceTree = "<group>";
 		};
-		AA11F45A2E59C4A9005C70B2 /* HearthstoneToolUITests */ = {
+		AA11F45A2E59C4A9005C70B2 /* HSQuickReconnectUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = HearthstoneToolUITests;
+			path = HSQuickReconnectUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,9 +75,9 @@
 		AA11F4332E59C4A7005C70B2 = {
 			isa = PBXGroup;
 			children = (
-				AA11F43E2E59C4A7005C70B2 /* HearthstoneTool */,
-				AA11F4502E59C4A8005C70B2 /* HearthstoneToolTests */,
-				AA11F45A2E59C4A9005C70B2 /* HearthstoneToolUITests */,
+				AA11F43E2E59C4A7005C70B2 /* HSQuickReconnect */,
+				AA11F4502E59C4A8005C70B2 /* HSQuickReconnectTests */,
+				AA11F45A2E59C4A9005C70B2 /* HSQuickReconnectUITests */,
 				AA11F43D2E59C4A7005C70B2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,9 +85,9 @@
 		AA11F43D2E59C4A7005C70B2 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AA11F43C2E59C4A7005C70B2 /* HearthstoneTool.app */,
-				AA11F44D2E59C4A8005C70B2 /* HearthstoneToolTests.xctest */,
-				AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */,
+				AA11F43C2E59C4A7005C70B2 /* HSQuickReconnect.app */,
+				AA11F44D2E59C4A8005C70B2 /* HSQuickReconnectTests.xctest */,
+				AA11F4572E59C4A9005C70B2 /* HSQuickReconnectUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,9 +95,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA11F43B2E59C4A7005C70B2 /* HearthstoneTool */ = {
+		AA11F43B2E59C4A7005C70B2 /* HSQuickReconnect */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA11F4612E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneTool" */;
+			buildConfigurationList = AA11F4612E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnect" */;
 			buildPhases = (
 				AA11F4382E59C4A7005C70B2 /* Sources */,
 				AA11F4392E59C4A7005C70B2 /* Frameworks */,
@@ -108,18 +108,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AA11F43E2E59C4A7005C70B2 /* HearthstoneTool */,
+				AA11F43E2E59C4A7005C70B2 /* HSQuickReconnect */,
 			);
-			name = HearthstoneTool;
+			name = HSQuickReconnect;
 			packageProductDependencies = (
 			);
-			productName = HearthstoneTool;
-			productReference = AA11F43C2E59C4A7005C70B2 /* HearthstoneTool.app */;
+			productName = HSQuickReconnect;
+			productReference = AA11F43C2E59C4A7005C70B2 /* HSQuickReconnect.app */;
 			productType = "com.apple.product-type.application";
 		};
-		AA11F44C2E59C4A8005C70B2 /* HearthstoneToolTests */ = {
+		AA11F44C2E59C4A8005C70B2 /* HSQuickReconnectTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA11F4642E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneToolTests" */;
+			buildConfigurationList = AA11F4642E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnectTests" */;
 			buildPhases = (
 				AA11F4492E59C4A8005C70B2 /* Sources */,
 				AA11F44A2E59C4A8005C70B2 /* Frameworks */,
@@ -131,18 +131,18 @@
 				AA11F44F2E59C4A8005C70B2 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				AA11F4502E59C4A8005C70B2 /* HearthstoneToolTests */,
+				AA11F4502E59C4A8005C70B2 /* HSQuickReconnectTests */,
 			);
-			name = HearthstoneToolTests;
+			name = HSQuickReconnectTests;
 			packageProductDependencies = (
 			);
-			productName = HearthstoneToolTests;
-			productReference = AA11F44D2E59C4A8005C70B2 /* HearthstoneToolTests.xctest */;
+			productName = HSQuickReconnectTests;
+			productReference = AA11F44D2E59C4A8005C70B2 /* HSQuickReconnectTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		AA11F4562E59C4A9005C70B2 /* HearthstoneToolUITests */ = {
+		AA11F4562E59C4A9005C70B2 /* HSQuickReconnectUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA11F4672E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneToolUITests" */;
+			buildConfigurationList = AA11F4672E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnectUITests" */;
 			buildPhases = (
 				AA11F4532E59C4A9005C70B2 /* Sources */,
 				AA11F4542E59C4A9005C70B2 /* Frameworks */,
@@ -154,13 +154,13 @@
 				AA11F4592E59C4A9005C70B2 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				AA11F45A2E59C4A9005C70B2 /* HearthstoneToolUITests */,
+				AA11F45A2E59C4A9005C70B2 /* HSQuickReconnectUITests */,
 			);
-			name = HearthstoneToolUITests;
+			name = HSQuickReconnectUITests;
 			packageProductDependencies = (
 			);
-			productName = HearthstoneToolUITests;
-			productReference = AA11F4572E59C4A9005C70B2 /* HearthstoneToolUITests.xctest */;
+			productName = HSQuickReconnectUITests;
+			productReference = AA11F4572E59C4A9005C70B2 /* HSQuickReconnectUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -186,7 +186,7 @@
 					};
 				};
 			};
-			buildConfigurationList = AA11F4372E59C4A7005C70B2 /* Build configuration list for PBXProject "HearthstoneTool" */;
+			buildConfigurationList = AA11F4372E59C4A7005C70B2 /* Build configuration list for PBXProject "HSQuickReconnect" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -200,9 +200,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA11F43B2E59C4A7005C70B2 /* HearthstoneTool */,
-				AA11F44C2E59C4A8005C70B2 /* HearthstoneToolTests */,
-				AA11F4562E59C4A9005C70B2 /* HearthstoneToolUITests */,
+				AA11F43B2E59C4A7005C70B2 /* HSQuickReconnect */,
+				AA11F44C2E59C4A8005C70B2 /* HSQuickReconnectTests */,
+				AA11F4562E59C4A9005C70B2 /* HSQuickReconnectUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -258,12 +258,12 @@
 /* Begin PBXTargetDependency section */
 		AA11F44F2E59C4A8005C70B2 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AA11F43B2E59C4A7005C70B2 /* HearthstoneTool */;
+			target = AA11F43B2E59C4A7005C70B2 /* HSQuickReconnect */;
 			targetProxy = AA11F44E2E59C4A8005C70B2 /* PBXContainerItemProxy */;
 		};
 		AA11F4592E59C4A9005C70B2 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AA11F43B2E59C4A7005C70B2 /* HearthstoneTool */;
+			target = AA11F43B2E59C4A7005C70B2 /* HSQuickReconnect */;
 			targetProxy = AA11F4582E59C4A9005C70B2 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -392,12 +392,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = HearthstoneTool/HearthstoneTool.entitlements;
+				CODE_SIGN_ENTITLEMENTS = HSQuickReconnect/HSQuickReconnect.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "\"HearthstoneTool/Preview Content\"";
+				DEVELOPMENT_ASSET_PATHS = "\"HSQuickReconnect/Preview Content\"";
 				DEVELOPMENT_TEAM = KKQQQNKMM6;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -408,7 +408,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneTool;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -420,12 +420,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = HearthstoneTool/HearthstoneTool.entitlements;
+				CODE_SIGN_ENTITLEMENTS = HSQuickReconnect/HSQuickReconnect.entitlements;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "\"HearthstoneTool/Preview Content\"";
+				DEVELOPMENT_ASSET_PATHS = "\"HSQuickReconnect/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = AppInfo.plist;
@@ -435,7 +435,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneTool;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -451,11 +451,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneToolTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HearthstoneTool.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HearthstoneTool";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HSQuickReconnect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HSQuickReconnect";
 			};
 			name = Debug;
 		};
@@ -468,11 +468,11 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 15.1;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneToolTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HearthstoneTool.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HearthstoneTool";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HSQuickReconnect.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HSQuickReconnect";
 			};
 			name = Release;
 		};
@@ -483,11 +483,11 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneToolUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = HearthstoneTool;
+				TEST_TARGET_NAME = HSQuickReconnect;
 			};
 			name = Debug;
 		};
@@ -498,18 +498,18 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.HearthstoneTool.HearthstoneToolUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.minilv.hsquickreconnect.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = HearthstoneTool;
+				TEST_TARGET_NAME = HSQuickReconnect;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA11F4372E59C4A7005C70B2 /* Build configuration list for PBXProject "HearthstoneTool" */ = {
+		AA11F4372E59C4A7005C70B2 /* Build configuration list for PBXProject "HSQuickReconnect" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA11F45F2E59C4A9005C70B2 /* Debug */,
@@ -518,7 +518,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA11F4612E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneTool" */ = {
+		AA11F4612E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnect" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA11F4622E59C4A9005C70B2 /* Debug */,
@@ -527,7 +527,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA11F4642E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneToolTests" */ = {
+		AA11F4642E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnectTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA11F4652E59C4A9005C70B2 /* Debug */,
@@ -536,7 +536,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA11F4672E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HearthstoneToolUITests" */ = {
+		AA11F4672E59C4A9005C70B2 /* Build configuration list for PBXNativeTarget "HSQuickReconnectUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				AA11F4682E59C4A9005C70B2 /* Debug */,

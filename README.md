@@ -1,4 +1,4 @@
-# HearthstoneTool
+# 炉石快连
 
 macOS 炉石传说酒馆战棋“一键跳过战斗动画”工具。
 
@@ -12,7 +12,7 @@ macOS 炉石传说酒馆战棋“一键跳过战斗动画”工具。
 
 ## 下载与安装
 
-从 [Releases](../../releases) 下载最新的 `.dmg` 或 `.zip`，把 `HearthstoneTool.app` 拖到“应用程序”后打开。
+从 [Releases](../../releases) 下载最新的 `.dmg` 或 `.zip`，把 `HSQuickReconnect.app` 拖到“应用程序”后打开。
 
 发布版使用 Developer ID 签名并经过 Apple 公证；正常情况下双击即可打开。不要关闭整机 Gatekeeper，也不要执行来源不明的安装脚本。
 
@@ -54,9 +54,9 @@ tun:
 
 保存配置并重启 ClashX 后，确认其 Controller 已监听在配置的 loopback 地址。不要填写 `0.0.0.0`、局域网 IP 或公网 IP；本工具也会拒绝这些地址。
 
-## 使用 HearthstoneTool
+## 使用炉石快连
 
-1. 打开 HearthstoneTool，点击主面板右上角齿轮。
+1. 打开炉石快连，点击主面板右上角齿轮。
 2. 在“本地控制器设置”中填写 `external-controller` 的地址和相同的 `secret`：例如配置为 `127.0.0.1:53378` 时，填 `127.0.0.1:53378` 即可，`http://` 可省略。
 3. 点击“保存”，再点击“测试 Controller”。成功后会显示版本和连接数；若出现 `Unauthorized`，通常是 secret 不一致；若 `Connection refused`，通常是端口填错或 ClashX 尚未重启。
 4. 启动炉石并进入酒馆战棋，在你确认需要跳过战斗动画时，建议先点击“检查游戏服连接”。它必须显示唯一游戏服候选。
@@ -88,11 +88,11 @@ tun:
 
 ```bash
 xcodebuild \
-  -project HearthstoneTool/HearthstoneTool.xcodeproj \
-  -scheme HearthstoneTool \
+  -project HearthstoneTool/HSQuickReconnect.xcodeproj \
+  -scheme HSQuickReconnect \
   -configuration Debug \
   -destination 'platform=macOS' \
-  -derivedDataPath /tmp/HearthstoneTool-derived \
+  -derivedDataPath /tmp/HSQuickReconnect-derived \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -118,12 +118,12 @@ git push origin v0.1.0
 
 ```bash
 xcodebuild \
-  -project HearthstoneTool/HearthstoneTool.xcodeproj \
-  -scheme HearthstoneTool \
+  -project HearthstoneTool/HSQuickReconnect.xcodeproj \
+  -scheme HSQuickReconnect \
   -destination 'platform=macOS' \
-  -derivedDataPath /tmp/HearthstoneTool-derived \
+  -derivedDataPath /tmp/HSQuickReconnect-derived \
   CODE_SIGNING_ALLOWED=NO \
-  -only-testing:HearthstoneToolTests test
+  -only-testing:HSQuickReconnectTests test
 ```
 
 2026-07-22 在当前 Mac 上完成了两轮受控机制验证：生产 Swift 客户端成功读取 ClashX Pro `7f529a` 的真实连接表；第二轮同时生成符合本次启动时间约束的合成 `GameNetLogger.log` 和 Hearthstone 路径 TCP 流，生产解析器连续两次取得相同证据并精确选中唯一连接，只发送一次 DELETE，目标 ID 消失且进程实际收到 EOF。后续本机真实炉石测试已确认该路径可触发客户端重连并跳过目标战斗动画；诊断只输出 IP 地址族与端口。
@@ -141,6 +141,10 @@ xcodebuild \
 ## 条款与账号风险
 
 主动断开连接以提前结束动画可能被 Blizzard 解释为影响或便利游戏玩法的未授权方法。请勿把本工具描述为“无封号风险”或“官方允许”。不要在天梯、赛事或有不知情玩家参与的公开对局中进行重复测试。
+
+## 反馈与贡献
+
+这是独立项目，与 Blizzard Entertainment 没有隶属或授权关系。提交问题前请先阅读 [贡献指南](CONTRIBUTING.md)；不要粘贴 Controller `secret`、完整游戏日志或原始连接 ID。安全问题请遵循 [安全策略](SECURITY.md)，不要公开披露。
 
 研究依据和验证计划见：
 

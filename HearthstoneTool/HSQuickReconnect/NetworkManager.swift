@@ -311,7 +311,7 @@ final class NetworkManager: ObservableObject {
     // MARK: - Keychain
 
     private var keychainService: String {
-        Bundle.main.bundleIdentifier ?? "com.HearthstoneTool.HearthstoneTool"
+        Bundle.main.bundleIdentifier ?? "com.minilv.hsquickreconnect"
     }
 
     private func saveControllerSecret(_ secret: String) -> Bool {

@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest a focused improvement to the manual, local-first workflow.
+title: "feature: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Explain the player workflow or setup friction.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe a manual, user-controlled solution and its safety constraints.
+    validations:
+      required: true

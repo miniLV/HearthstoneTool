@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HearthstoneTool
+@testable import HSQuickReconnect
 
 struct ClashControllerClientTests {
     private func endpoint() throws -> ControllerEndpoint {

@@ -1,6 +1,6 @@
 //
-//  HearthstoneToolApp.swift
-//  HearthstoneTool
+//  HSQuickReconnectApp.swift
+//  HSQuickReconnect
 //
 //  Created by tyrion.liang on 20x25/8/23.
 //
@@ -14,7 +14,7 @@ enum PanelPreference {
 }
 
 @main
-struct HearthstoneToolApp: App {
+struct HSQuickReconnectApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     
     var body: some Scene {
@@ -25,7 +25,7 @@ struct HearthstoneToolApp: App {
 }
 
 class HearthstonePanel: NSPanel {
-    static let kHearthstonePanelTitle = "HearthstoneToolPanel"
+    static let kHearthstonePanelTitle = "HSQuickReconnectPanel"
     private var preferenceObserver: NSObjectProtocol?
     
     init(showSettings: @escaping () -> Void = {}) {

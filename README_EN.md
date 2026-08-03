@@ -1,4 +1,4 @@
-# HearthstoneTool
+# HS Quick Reconnect
 
 A macOS helper for skipping Hearthstone Battlegrounds combat animations through a controlled reconnect.
 
@@ -12,7 +12,7 @@ It no longer uses PF, fixed ports, or timed network blocking. The app first read
 
 ## Download and install
 
-Download the latest `.dmg` or `.zip` from [Releases](../../releases), then move `HearthstoneTool.app` to Applications.
+Download the latest `.dmg` or `.zip` from [Releases](../../releases), then move `HSQuickReconnect.app` to Applications.
 
 Release builds are Developer ID signed and notarized by Apple, so they should open normally. Do not disable Gatekeeper system-wide or run unknown installer scripts.
 
@@ -54,7 +54,7 @@ Also ensure that:
 
 Restart ClashX after saving. Keep the controller on loopback only; do not bind it to `0.0.0.0`, a LAN address, or a public address.
 
-## Using HearthstoneTool
+## Using HS Quick Reconnect
 
 1. Open the gear menu and enter the configured `external-controller` address and matching secret. `http://` is optional.
 2. Save, then select “Test Controller”. `Unauthorized` normally means the secret differs; `Connection refused` normally means the port is wrong or ClashX has not restarted.
@@ -87,11 +87,11 @@ Three historical real Battlegrounds games on this Mac logged an explicit game-se
 
 ```bash
 xcodebuild \
-  -project HearthstoneTool/HearthstoneTool.xcodeproj \
-  -scheme HearthstoneTool \
+  -project HearthstoneTool/HSQuickReconnect.xcodeproj \
+  -scheme HSQuickReconnect \
   -configuration Debug \
   -destination 'platform=macOS' \
-  -derivedDataPath /tmp/HearthstoneTool-derived \
+  -derivedDataPath /tmp/HSQuickReconnect-derived \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
@@ -112,12 +112,12 @@ Unit tests use injected HTTP responses and never contact a live controller or mu
 
 ```bash
 xcodebuild \
-  -project HearthstoneTool/HearthstoneTool.xcodeproj \
-  -scheme HearthstoneTool \
+  -project HearthstoneTool/HSQuickReconnect.xcodeproj \
+  -scheme HSQuickReconnect \
   -destination 'platform=macOS' \
-  -derivedDataPath /tmp/HearthstoneTool-derived \
+  -derivedDataPath /tmp/HSQuickReconnect-derived \
   CODE_SIGNING_ALLOWED=NO \
-  -only-testing:HearthstoneToolTests test
+  -only-testing:HSQuickReconnectTests test
 ```
 
 ## Known boundaries
@@ -133,6 +133,10 @@ xcodebuild \
 ## Terms and account risk
 
 Blizzard may interpret intentional reconnecting for additional action time as an unauthorized method that influences or facilitates gameplay. Do not describe this tool as ban-safe or officially permitted. Avoid ranked, tournament, and public testing involving uninformed players.
+
+## Feedback and contributions
+
+This is an independent project and is not affiliated with or endorsed by Blizzard Entertainment. Read [the contributing guide](CONTRIBUTING.md) before opening an issue. Never include a Controller `secret`, complete game logs, or raw connection IDs; follow the [security policy](SECURITY.md) for vulnerabilities.
 
 Research and the validation plan:
 

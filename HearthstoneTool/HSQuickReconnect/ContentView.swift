@@ -38,7 +38,7 @@ struct ContentView: View {
                 .foregroundStyle(.orange)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("炉石战斗跳过工具")
+                Text("炉石快连")
                     .font(.headline)
                 Text("只关闭经过验证的单条游戏服连接")
                     .font(.caption)

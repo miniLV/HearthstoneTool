@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HearthstoneTool
+@testable import HSQuickReconnect
 
 struct GameServerEndpointResolverTests {
     @Test func endpointValidationCanonicalizesIPv4AndAcceptsNonDefaultPort() {

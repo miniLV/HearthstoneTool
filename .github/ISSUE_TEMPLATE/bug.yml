@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible problem without sharing Controller secrets or raw connection identifiers.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste your Controller `secret`, a non-loopback Controller address, raw connection IDs, or complete game logs.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: macOS, 炉石快连, and Clash-compatible client version.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include the minimal manual steps and the visible redacted error.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true

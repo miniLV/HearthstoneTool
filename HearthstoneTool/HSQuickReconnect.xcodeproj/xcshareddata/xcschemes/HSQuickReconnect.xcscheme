@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA11F43B2E59C4A7005C70B2"
-               BuildableName = "HearthstoneTool.app"
-               BlueprintName = "HearthstoneTool"
-               ReferencedContainer = "container:HearthstoneTool.xcodeproj">
+               BuildableName = "HSQuickReconnect.app"
+               BlueprintName = "HSQuickReconnect"
+               ReferencedContainer = "container:HSQuickReconnect.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -36,9 +36,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA11F44C2E59C4A8005C70B2"
-               BuildableName = "HearthstoneToolTests.xctest"
-               BlueprintName = "HearthstoneToolTests"
-               ReferencedContainer = "container:HearthstoneTool.xcodeproj">
+               BuildableName = "HSQuickReconnectTests.xctest"
+               BlueprintName = "HSQuickReconnectTests"
+               ReferencedContainer = "container:HSQuickReconnect.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -58,9 +58,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA11F43B2E59C4A7005C70B2"
-            BuildableName = "HearthstoneTool.app"
-            BlueprintName = "HearthstoneTool"
-            ReferencedContainer = "container:HearthstoneTool.xcodeproj">
+            BuildableName = "HSQuickReconnect.app"
+            BlueprintName = "HSQuickReconnect"
+            ReferencedContainer = "container:HSQuickReconnect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -75,9 +75,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA11F43B2E59C4A7005C70B2"
-            BuildableName = "HearthstoneTool.app"
-            BlueprintName = "HearthstoneTool"
-            ReferencedContainer = "container:HearthstoneTool.xcodeproj">
+            BuildableName = "HSQuickReconnect.app"
+            BlueprintName = "HSQuickReconnect"
+            ReferencedContainer = "container:HSQuickReconnect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>
