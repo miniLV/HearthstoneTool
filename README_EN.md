@@ -1,6 +1,27 @@
 # HS Quick Reconnect
 
-A macOS helper for skipping Hearthstone Battlegrounds combat animations through a controlled reconnect.
+> A manual macOS reconnect helper for Hearthstone Battlegrounds: skip the chosen combat animation and reclaim time for the next turn.
+
+Windows players have several integrated options in the HDT ecosystem. Public macOS approaches have more often meant firewall rules, scripts, or quitting and reopening the game. HS Quick Reconnect turns the manual network step into a native macOS panel: you trigger it yourself, and it closes only one verified game-server flow so Hearthstone can reconnect.
+
+Long combat animations can create the real Battlegrounds problem: the next shop phase begins before you have time to think. This project does not automate decisions or timing. It is a user-triggered tool intended to trade a selected combat animation for more time in the next turn.
+
+| Good fit | Not a fit |
+| --- | --- |
+| macOS Battlegrounds players already running ClashX / ClashX Pro or another compatible local Controller | Windows users, users without a local Controller, automatic triggering, or any expectation of a risk-free guarantee |
+| Players who confirm timing themselves and explicitly use the button or global hotkey | Tools that inspect match phase, take the entire Mac offline, toggle Wi-Fi, or inject into the game |
+
+## 60-second start
+
+1. Enable a loopback `external-controller`, `secret`, `find-process-mode: always`, and a TUN covering Hearthstone traffic in ClashX / ClashX Pro; see the example below.
+2. Open **炉石快连**, enter the same Controller address and `secret`, then select “Test Controller”.
+3. In a Battlegrounds game, decide the timing yourself and use “Skip Combat Animation” or your configured global hotkey.
+
+The app refuses to act when the Controller is missing, the game-server candidate is not unique, log evidence changes, or connection identity cannot be verified. That is intentional protection, not a failed button.
+
+## Why reconnect instead of disconnect everything?
+
+“One-click disconnect” is familiar community language, but this app does not turn off Wi-Fi, restart ClashX, or close every connection. It requests a close for one verified game-server flow only after current-session log evidence and two Controller snapshots agree; the client reconnects on its own. That makes the behavior more controlled than fixed ports, fixed delays, or “close the first connection” approaches.
 
 It no longer uses PF, fixed ports, or timed network blocking. The app first reads the current game-server endpoint from a `GameNetLogger.log` file created after the current Hearthstone process launched. It then checks that IP and port against two Clash-compatible controller snapshots and closes one connection only when both log evidence reads and both immutable connection identities remain stable and unique.
 
