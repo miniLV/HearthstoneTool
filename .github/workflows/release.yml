@@ -1,0 +1,90 @@
+name: Build and release HearthstoneTool
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Developer ID certificate
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          CERTIFICATE_PATH="$RUNNER_TEMP/build_certificate.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app.keychain-db"
+          echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERTIFICATE_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERTIFICATE_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+          security find-identity -v -p codesigning
+
+      - name: Archive app
+        env:
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild archive \
+            -project HearthstoneTool/HearthstoneTool.xcodeproj \
+            -scheme HearthstoneTool \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -archivePath build/HearthstoneTool.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            SKIP_INSTALL=NO
+
+      - name: Sign and notarize app
+        env:
+          CODE_SIGN_IDENTITY: ${{ secrets.CODE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          APP_PATH="build/HearthstoneTool.xcarchive/Products/Applications/HearthstoneTool.app"
+          test -d "$APP_PATH"
+          codesign --force --deep --options runtime \
+            --sign "$CODE_SIGN_IDENTITY" \
+            --entitlements HearthstoneTool/HearthstoneTool/HearthstoneTool.entitlements \
+            "$APP_PATH"
+          codesign --verify --deep --strict --verbose=4 "$APP_PATH"
+          ditto -c -k --keepParent "$APP_PATH" build/HearthstoneTool-notarize.zip
+          xcrun notarytool submit build/HearthstoneTool-notarize.zip \
+            --apple-id "$APPLE_ID" \
+            --password "$APPLE_APP_PASSWORD" \
+            --team-id "$APPLE_TEAM_ID" \
+            --wait
+          xcrun stapler staple "$APP_PATH"
+          spctl -a -vv "$APP_PATH"
+
+      - name: Create DMG and ZIP
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          APP_PATH="build/HearthstoneTool.xcarchive/Products/Applications/HearthstoneTool.app"
+          mkdir -p build/Release
+          cp -R "$APP_PATH" build/Release/
+          ditto -c -k --keepParent "$APP_PATH" "build/HearthstoneTool-${TAG}.zip"
+          hdiutil create -volname "HearthstoneTool" -srcfolder build/Release -ov -format UDZO "build/HearthstoneTool-${TAG}.dmg"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/HearthstoneTool-*.dmg
+            build/HearthstoneTool-*.zip

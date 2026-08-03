@@ -8,6 +8,12 @@ It no longer uses PF, fixed ports, or timed network blocking. The app first read
 
 [中文](README.md)
 
+## Download and install
+
+Download the latest `.dmg` or `.zip` from [Releases](../../releases), then move `HearthstoneTool.app` to Applications.
+
+Release builds are Developer ID signed and notarized by Apple, so they should open normally. Do not disable Gatekeeper system-wide or run unknown installer scripts.
+
 ## Safety properties
 
 - The controller must be an explicit-port loopback URL using `127.0.0.1`, `localhost`, or `::1`.
@@ -86,6 +92,17 @@ xcodebuild \
   -derivedDataPath /tmp/HearthstoneTool-derived \
   CODE_SIGNING_ALLOWED=NO build
 ```
+
+## Release a version
+
+Pushing a `v*` tag builds the Release app and creates a GitHub Release containing both a DMG and ZIP:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow uses the same signing/notarization secret contract as Paytick. Before the first release, add these repository Actions secrets: `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `KEYCHAIN_PASSWORD`, `CODE_SIGN_IDENTITY`, `APPLE_ID`, `APPLE_APP_PASSWORD`, and `APPLE_TEAM_ID`. Missing secrets fail before publishing; the workflow never labels an unsigned build as a release.
 
 On 2026-07-22, two controlled mechanism checks used the production Swift client against the real ClashX Pro `7f529a` connection table. The second paired a synthetic post-launch `GameNetLogger.log` with a Hearthstone-path TCP flow: the production resolver obtained equal evidence twice, exact selection found one connection twice, exactly one DELETE removed its ID, and the process observed EOF. A later local Hearthstone test confirmed that this path triggers a reconnect and skips the target combat animation. Diagnostics expose only the address family and port.
 

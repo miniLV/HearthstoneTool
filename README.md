@@ -8,6 +8,12 @@ macOS 炉石传说酒馆战棋“一键跳过战斗动画”工具。
 
 [English](README_EN.md)
 
+## 下载与安装
+
+从 [Releases](../../releases) 下载最新的 `.dmg` 或 `.zip`，把 `HearthstoneTool.app` 拖到“应用程序”后打开。
+
+发布版使用 Developer ID 签名并经过 Apple 公证；正常情况下双击即可打开。不要关闭整机 Gatekeeper，也不要执行来源不明的安装脚本。
+
 ## 安全特性
 
 - controller 地址只能是带端口的 `127.0.0.1`、`localhost` 或 `::1`，不允许远程地址。
@@ -87,6 +93,24 @@ xcodebuild \
   -derivedDataPath /tmp/HearthstoneTool-derived \
   CODE_SIGNING_ALLOWED=NO build
 ```
+
+## 发布新版本
+
+向 GitHub 推送 `v*` tag 会自动构建 Release app，并创建包含 DMG 和 ZIP 的 GitHub Release：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+工作流复用 Paytick 的签名/公证 secret 契约。首次发版前，在本仓库 **Settings → Secrets and variables → Actions** 配置：
+
+- `BUILD_CERTIFICATE_BASE64`：Developer ID Application 证书导出的 `.p12` 再经 Base64 编码的内容。
+- `P12_PASSWORD`、`KEYCHAIN_PASSWORD`。
+- `CODE_SIGN_IDENTITY`：例如 `Developer ID Application: Your Name (TEAMID)`。
+- `APPLE_ID`、`APPLE_APP_PASSWORD`、`APPLE_TEAM_ID`：用于 Apple notarization。
+
+没有这些 secrets 时工作流会在签名步骤失败，且不会发布未签名包；这比把无法直接打开的包标记为正式 Release 更可靠。
 
 纯单元测试使用注入的 HTTP 响应，不连接真实 controller，也不会修改游戏或网络：
 
