@@ -4,6 +4,8 @@ A macOS helper for skipping Hearthstone Battlegrounds combat animations through 
 
 It no longer uses PF, fixed ports, or timed network blocking. The app first reads the current game-server endpoint from a `GameNetLogger.log` file created after the current Hearthstone process launched. It then checks that IP and port against two Clash-compatible controller snapshots and closes one connection only when both log evidence reads and both immutable connection identities remain stable and unique.
 
+> **Required dependency:** this is not a standalone network-disconnect app. Before using it, install and run ClashX / ClashX Pro or another Clash Controller-compatible client; enable its local Controller with a secret and a TUN that covers Hearthstone traffic. Downloading this app alone does not work.
+
 > Locally verified: with Hearthstone traffic handled by a ClashX Controller, the app can close one verified game-server flow and Hearthstone reconnects. A local test skipped the target combat animation. This is not official support, a guaranteed outcome, or an account-safety guarantee.
 
 [中文](README.md)
